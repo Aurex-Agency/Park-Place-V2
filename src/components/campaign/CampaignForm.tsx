@@ -8,7 +8,6 @@ import { SmsConsent } from "@/components/page/SmsConsent";
 import { smsConsentPayload } from "@/lib/smsConsent";
 import { HONEYPOT_FIELD } from "@/lib/forms";
 import { phoneFor, type Campaign } from "@/content/campaigns";
-import { reportAdsConversion } from "@/lib/conversions";
 
 /**
  * The lead form on an advertising landing page.
@@ -18,9 +17,7 @@ import { reportAdsConversion } from "@/lib/conversions";
  * definition, and the server accepts only the answers that definition lists.
  *
  * On success the visitor goes to a confirmation page rather than seeing an
- * inline message. That is what the campaign brief asks for and it is also the
- * more reliable place to record a conversion, since the page load is a thing
- * Google Ads can see.
+ * inline message, which is what the campaign brief asks for.
  */
 export function CampaignForm({ campaign }: { campaign: Campaign }) {
   const router = useRouter();
@@ -52,10 +49,9 @@ export function CampaignForm({ campaign }: { campaign: Campaign }) {
 
     if (!sent) return;
 
-    /* useSubmit has already reported this lead to GA4 and to Vercel
-       Analytics, the same way every other form on the site does. Only the
-       Google Ads conversion is left to fire. */
-    reportAdsConversion(campaign.slug);
+    /* useSubmit has already reported this lead to GA4, to Vercel Analytics
+       and to Google Ads, the same way every other form on the site does.
+       Reporting it again here is what once counted each lead twice. */
     router.push(`/request-received?from=${encodeURIComponent(campaign.slug)}`);
   }
 

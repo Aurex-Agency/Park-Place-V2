@@ -1,3 +1,4 @@
+import { sanitizeAttribution, type AdAttribution } from "@/lib/adAttribution";
 import { SMS_CONSENT_VERSION, smsConsentRows, type SmsConsentRecord } from "@/lib/smsConsent";
 import { getCampaign } from "@/content/campaigns";
 
@@ -14,6 +15,8 @@ import { getCampaign } from "@/content/campaigns";
 export type SubmissionKind = "contact" | "appointment";
 
 export type ContactSubmission = {
+  /** Which ad brought the visitor, if any. Goes to GHL, never into an email. */
+  attribution?: AdAttribution;
   smsConsent: SmsConsentRecord;
   kind: "contact";
   name: string;
@@ -24,6 +27,7 @@ export type ContactSubmission = {
 };
 
 export type AppointmentSubmission = {
+  attribution?: AdAttribution;
   smsConsent: SmsConsentRecord;
   kind: "appointment";
   name: string;
@@ -45,13 +49,15 @@ export type AppointmentSubmission = {
  * stops anyone posting arbitrary text into an email the practice will read.
  */
 export type CampaignSubmission = {
+  attribution?: AdAttribution;
   smsConsent: SmsConsentRecord;
   kind: "campaign";
   campaign: string;
   name: string;
   email: string;
   phone: string;
-  answers: Array<{ label: string; value: string }>;
+  /** `name` is the field's own key, so code can pick an answer out reliably. */
+  answers: Array<{ name: string; label: string; value: string }>;
 };
 
 export type Submission =
@@ -185,6 +191,7 @@ export function parseSubmission(raw: unknown): ParseResult {
     return {
       ok: true,
       data: {
+        attribution: sanitizeAttribution(body.attribution),
         smsConsent,
         kind: "appointment",
         name,
@@ -212,7 +219,7 @@ export function parseSubmission(raw: unknown): ParseResult {
      * was or what text the answer carries.
      */
     const submitted = (body.answers ?? {}) as Record<string, unknown>;
-    const answers: Array<{ label: string; value: string }> = [];
+    const answers: CampaignSubmission["answers"] = [];
     for (const field of campaign.form?.fields ?? []) {
       const chosen = line(submitted[field.name], 120);
       if (!chosen) {
@@ -224,12 +231,21 @@ export function parseSubmission(raw: unknown): ParseResult {
       if (!field.options.includes(chosen)) {
         return { ok: false, error: `Please choose one of the options for: ${field.label}` };
       }
-      answers.push({ label: field.label, value: chosen });
+      answers.push({ name: field.name, label: field.label, value: chosen });
     }
 
     return {
       ok: true,
-      data: { smsConsent, kind: "campaign", campaign: campaign.slug, name, email, phone, answers },
+      data: {
+        attribution: sanitizeAttribution(body.attribution),
+        smsConsent,
+        kind: "campaign",
+        campaign: campaign.slug,
+        name,
+        email,
+        phone,
+        answers,
+      },
     };
   }
 
@@ -242,6 +258,7 @@ export function parseSubmission(raw: unknown): ParseResult {
     return {
       ok: true,
       data: {
+        attribution: sanitizeAttribution(body.attribution),
         smsConsent,
         kind: "contact",
         name,

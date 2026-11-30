@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
 import { siteUrl, canonical } from "@/lib/site";
+import { practice } from "@/lib/content";
+import { AdAttribution } from "@/components/site/AdAttribution";
 import { CallTracking } from "@/components/site/CallTracking";
 import { JsonLd } from "@/components/site/JsonLd";
 import { siteGraph } from "@/lib/schema";
 import { GA_MEASUREMENT_ID, analyticsEnabled } from "@/lib/analytics";
+import { GOOGLE_ADS_ID, GOOGLE_ADS_PHONE_LABEL } from "@/lib/conversions";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -177,6 +180,7 @@ export default function RootLayout({
         <JsonLd graph={siteGraph()} />
         {children}
         <CallTracking />
+        <AdAttribution />
         <Analytics />
         <SpeedInsights />
         {/*
@@ -224,9 +228,19 @@ export default function RootLayout({
             src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
           />
         )}
+        {/*
+          Google Ads rides on the same tag, for two measurements and no more:
+          an enquiry sent after an ad click, and a call made after one. For
+          the second, Google swaps the office number a visitor from an ad sees
+          for a forwarding number that rings the same phone.
+
+          Ad personalisation is switched off before anything is configured, so
+          a visit here is never used to build an advertising audience or to
+          follow someone around with dental ads. The privacy policy says so.
+        */}
         {analyticsEnabled && (
           <Script id="ga-init" strategy="beforeInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}');`}
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('set','allow_ad_personalization_signals',false);gtag('config','${GA_MEASUREMENT_ID}');gtag('config','${GOOGLE_ADS_ID}');gtag('config','${GOOGLE_ADS_ID}/${GOOGLE_ADS_PHONE_LABEL}',{'phone_conversion_number':'${practice.phone}'});`}
           </Script>
         )}
       </body>
