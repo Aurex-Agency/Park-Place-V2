@@ -1,5 +1,5 @@
 /**
- * The one endpoint behind both website forms.
+ * The one endpoint behind every form on the website.
  *
  * Order of events, and the reason for it:
  *   1. Reject the obvious bots: a filled honeypot, a missing or forged form
@@ -199,7 +199,7 @@ export async function POST(request: Request) {
     // The practice already has the full enquiry and consent record in Resend.
     // A CRM outage must not prevent the visitor's existing email receipt.
     console.error("[submit] GHL delivery FAILED:", ghlResult.error, "ref:", noticeResult.id);
-  } else if (!ghlResult.skipped) {
+  } else {
     console.log("[submit] GHL accepted:", submissionId, "kind:", data.kind);
   }
 

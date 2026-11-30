@@ -1,43 +1,41 @@
 /**
- * Lead reporting for the advertising landing pages.
+ * Telling Google Ads that an enquiry was made.
  *
- * Google Ads needs its own conversion event or the campaigns cannot optimise
- * or be judged on cost per lead. Everything else is already handled.
+ * Google Ads needs its own conversion event or the campaigns cannot be judged
+ * on cost per lead. GA4 and Vercel Analytics are told separately by useSubmit.
  *
- * The Google Ads identifiers are not secret, which is why they sit here rather
- * than in an environment variable. Until they are filled in, the Google call
- * is skipped and the Vercel one still happens, so nothing is lost in the
- * meantime except the Ads side of the picture.
+ * The identifiers are not secret. They are visible in the page source of any
+ * site that advertises, which is why they sit here rather than in an
+ * environment variable. They belong to the Park Place Dental Google Ads
+ * account and its "PPD | Website lead submitted" and "PPD | Calls from
+ * website | 60s" conversion actions.
  */
-
-/** From Google Ads, of the form "AW-123456789". */
-export const GOOGLE_ADS_ID: string | null = null;
-
-/** The conversion label for a landing page lead, from the same conversion action. */
-export const GOOGLE_ADS_LEAD_LABEL: string | null = null;
-
-export const googleAdsConfigured = Boolean(GOOGLE_ADS_ID && GOOGLE_ADS_LEAD_LABEL);
+export const GOOGLE_ADS_ID = "AW-18531628678";
+export const GOOGLE_ADS_LEAD_LABEL = "V7DJCK_nrbodEIbtyIRF";
+export const GOOGLE_ADS_PHONE_LABEL = "_3niCNTbtrodEIbtyIRF";
 
 type Gtag = (...args: unknown[]) => void;
 
 /**
- * Reports the lead to Google Ads, and only to Google Ads.
+ * Reports one lead to Google Ads, and nothing about the person.
  *
- * GA4 and Vercel Analytics are already told by useSubmit, which every form on
- * the site goes through. Reporting again here counted each landing page lead
- * twice, which is worse than not counting it at all: it would have made the
- * campaigns look twice as effective as they are and skewed what the practice
- * spends.
+ * Called from exactly one place, useSubmit, and only after the server has
+ * accepted the enquiry. An earlier version was also called from the landing
+ * page form, which counted every landing page lead twice and would have made
+ * the campaigns look twice as effective as they are.
+ *
+ * The transaction ID is the random ID of this attempt. Google drops a second
+ * conversion that carries the same one, so a retry or a double press cannot
+ * inflate the count either.
  */
-export function reportAdsConversion(campaign: string): void {
+export function reportAdsConversion(transactionId: string): void {
   try {
-    if (!googleAdsConfigured) return;
     const gtag = (window as unknown as { gtag?: Gtag }).gtag;
     gtag?.("event", "conversion", {
       send_to: `${GOOGLE_ADS_ID}/${GOOGLE_ADS_LEAD_LABEL}`,
-      campaign,
+      transaction_id: transactionId,
     });
   } catch {
-    // Ignored on purpose.
+    // Measurement must never be the reason an enquiry fails.
   }
 }

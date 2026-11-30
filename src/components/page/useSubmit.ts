@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import { trackLeadOutcome } from "@/lib/analytics-events";
+import { captureAttribution } from "@/lib/adAttribution";
+import { reportAdsConversion } from "@/lib/conversions";
 
 export type SubmitStatus = "idle" | "sending" | "sent" | "error";
 
@@ -118,7 +120,14 @@ export function useSubmit() {
     const response = await fetch("/api/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...payload, submissionId: attempt.current.id, formToken: token.current }),
+      body: JSON.stringify({
+        ...payload,
+        // Which ad brought this visitor, if one did. Kept out of the
+        // fingerprint above so it can never change the attempt's identity.
+        attribution: captureAttribution(),
+        submissionId: attempt.current.id,
+        formToken: token.current,
+      }),
     });
 
     const result = (await response.json().catch(() => null)) as
@@ -174,6 +183,9 @@ export function useSubmit() {
       }
 
       accepted.current = true;
+      /* The one place a lead is reported to Google Ads, for every form on the
+         site. It sits behind `accepted`, so it runs once per enquiry. */
+      if (attempt.current) reportAdsConversion(attempt.current.id);
       report("lead_submitted", payload, { confirmed: result.confirmed !== false });
       setConfirmed(result.confirmed !== false);
       setStatus("sent");

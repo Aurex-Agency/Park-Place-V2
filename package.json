@@ -13,7 +13,8 @@
     "test:seo": "node --test scripts/test-seo.mjs",
     "verify:seo": "node scripts/verify-seo.mjs",
     "test:sms": "node --test scripts/test-sms-consent.mjs",
-    "test:ghl": "node --test scripts/test-ghl.mjs"
+    "test:ghl": "node --test scripts/test-ghl.mjs",
+    "test:ads": "node --test tests/google-ads-tracking.test.mjs"
   },
   "dependencies": {
     "@next/third-parties": "16.4.3",

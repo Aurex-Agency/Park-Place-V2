@@ -23,6 +23,7 @@ const sections = [
     heading: "The information we collect",
     body: [
       "If you request an appointment or contact us through this website, you choose what to send us: your name, phone number, email address, preferred appointment time, and anything you write in the message. That information reaches our front desk by email.",
+      "Your name, phone number, email address and text message choices are also saved in the system our front desk uses to follow up on enquiries, together with which form you used and how you asked to be reached. What you write about your teeth or your visit is not saved there. It stays in the email.",
       "This website does not ask for medical history, insurance numbers, or payment details. Please do not send those through the website. We will collect what we need securely at the practice.",
     ],
   },
@@ -48,10 +49,13 @@ const sections = [
     ],
   },
   {
-    heading: "Cookies and analytics",
+    heading: "Cookies, analytics and advertising",
     body: [
       "This website uses Google Analytics to understand how people find and use it: which pages are read, which are not, and whether anything is broken. Google Analytics sets first-party cookies in your browser to tell one visit apart from the next.",
-      "We use it to see patterns across everybody who visits, not to identify you. We do not sell the information, we do not use it for advertising, and we do not combine it with your patient records.",
+      "We use it to see patterns across everybody who visits, not to identify you. We do not sell the information and we do not combine it with your patient records.",
+      "We advertise on Google, and may advertise on other services such as Facebook. If you arrive here from one of our advertisements, the link carries a code that tells us which advertisement you clicked. It does not contain your name or your contact details. Your browser keeps that code for up to 90 days. If you send us a form in that time, the code comes with your enquiry, so we can tell which advertisements lead people to get in touch.",
+      "When you send a form after clicking one of our Google advertisements, Google is told that an enquiry followed that click. We do not send Google your name, your contact details or anything you wrote. If you arrive from a Google advertisement, the phone number you see on this site may be a Google forwarding number. It rings our office as normal and lets Google count the call.",
+      "We have switched off the settings that would let Google use your visit here to show you advertisements elsewhere.",
       "Most browsers let you block or delete cookies in their settings, and Google publishes a browser add-on that opts you out of Google Analytics entirely. Nothing on this site stops working if you do either.",
     ],
   },
@@ -84,7 +88,7 @@ export default function Page() {
 
       <div className="section">
         <div className="shell-narrow flex flex-col gap-12">
-          <p className="text-taupe">Updated October 19, 2026. <a href="/terms-of-service" className="text-rose-deep underline underline-offset-4">SMS Terms of Service</a></p>
+          <p className="text-taupe">Updated November 30, 2026. <a href="/terms-of-service" className="text-rose-deep underline underline-offset-4">SMS Terms of Service</a></p>
           {sections.map((section) => (
             <section key={section.heading}>
               <Reveal>
