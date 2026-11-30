@@ -168,16 +168,18 @@ From the earlier set, still worth flagging:
 
 ## Website enquiry confirmations in GHL
 
-`/api/submit` preserves the existing Resend office notice and visitor receipt.
-After the office notice succeeds, contact and appointment submissions also POST
-to separate server-only webhook URLs (`GHL_CONTACT_WEBHOOK_URL` and
-`GHL_APPOINTMENT_WEBHOOK_URL`). Campaign forms keep their existing email flow.
+`/api/submit` sends the office notice and the visitor receipt through Resend.
+After the office notice succeeds, every form (contact, appointment and the five
+landing pages) also POSTs to one server-only webhook URL,
+`GHL_APPOINTMENT_WEBHOOK_URL`. The name is historical: it is the single GHL
+intake for all forms. `GHL_CONTACT_WEBHOOK_URL` is no longer read.
 
-Every contact/appointment submission is forwarded, even without SMS consent or
-an optional contact phone number. The payload includes the contact, form source,
-submission ID, server receipt time, consent choices/disclosures, and a complete
-plain-text submission summary for the contact's GHL notes. No webhook URL or
-patient payload is exposed to analytics or logged on webhook failure.
+Every submission is forwarded, even without SMS consent or a phone number. The
+payload carries contact details, the form and page, the ad source, the
+submission ID, the server receipt time and the consent choices. What a visitor
+writes about their teeth stays in the email to the front desk and is never sent
+to GHL. No webhook URL or patient payload is exposed to analytics or logged on
+webhook failure.
 
 Office status is calculated on the server at submission time in
 `America/Chicago`: Monday–Thursday, 09:00 inclusive to 17:00 exclusive. Friday,

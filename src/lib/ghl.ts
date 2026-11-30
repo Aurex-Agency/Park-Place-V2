@@ -21,10 +21,10 @@ export function officeStatus(at: Date): "open" | "closed" {
 /**
  * What GHL is given when a value is absent.
  *
- * A webhook that simply omits a key leaves the contact's previous value in
- * place, so a repeat enquiry with no ad behind it would inherit the last
- * enquiry's campaign. Saying "not_provided" out loud overwrites it. It is a
- * marker for reports only and must never be used as a click ID.
+ * A repeat enquiry with no ad behind it must not look as if it came from the
+ * last enquiry's campaign, and a blank in a report cannot be told apart from
+ * a field nobody filled in. Saying "not_provided" out loud settles both. It
+ * is a marker for reports only and must never be used as a click ID.
  */
 const MISSING = "not_provided";
 
@@ -107,7 +107,10 @@ export function webhookPayload(data: Submission, submissionId: string) {
     office_status: officeStatus(new Date(data.smsConsent.recordedAt)),
     office_timezone: OFFICE_TIMEZONE,
     // Each choice is its own value, so a workflow can check it. A note cannot
-    // be checked.
+    // be checked. GHL writes the contact's consent fields from these inside a
+    // branch that only runs on "yes". It must stay that way: GHL blanks a
+    // mapped field whose key is missing, so mapping consent straight onto the
+    // contact would let an unticked box erase a yes given on an earlier form.
     sms_informational_consent: data.smsConsent.informational ? "yes" : "no",
     sms_marketing_consent: data.smsConsent.marketing ? "yes" : "no",
     consent_version: data.smsConsent.version,
@@ -129,17 +132,18 @@ export function webhookPayload(data: Submission, submissionId: string) {
 /**
  * Every form reaches GHL, even when neither SMS checkbox is checked.
  *
- * The contact form has its own webhook. The appointment form and the five
- * landing pages share the other, because both are a request to be booked and
- * GHL handles them as one kind of lead. `form_source` and `campaign_page` in
- * the payload say which form it was.
+ * All seven forms post to one webhook, so GHL has one intake path and one
+ * place where a lead becomes a contact and an opportunity. `form_source` and
+ * `campaign_page` in the payload say which form it was.
+ *
+ * The variable is still called GHL_APPOINTMENT_WEBHOOK_URL because that is
+ * the name already set on Vercel. GHL_CONTACT_WEBHOOK_URL is no longer read.
  */
 export async function sendToGhl(data: Submission, submissionId: string): Promise<
   { ok: true } | { ok: false; error: string }
 > {
-  const url = data.kind === "contact"
-    ? process.env.GHL_CONTACT_WEBHOOK_URL : process.env.GHL_APPOINTMENT_WEBHOOK_URL;
-  if (!url) return { ok: false, error: `Missing ${data.kind} webhook configuration` };
+  const url = process.env.GHL_APPOINTMENT_WEBHOOK_URL;
+  if (!url) return { ok: false, error: "Missing GHL webhook configuration" };
   try {
     const target = new URL(url);
     if (target.protocol !== "https:" || target.hostname !== "services.leadconnectorhq.com") {

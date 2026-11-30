@@ -44,7 +44,9 @@ test('all four consent combinations forward contact and appointment submissions 
     const data=submission({kind,smsInformational:info,smsMarketing:marketing,date:'2026-10-26',time:'Morning',newPatient:'Yes',reason:'Routine checkup',notes:'Please call after lunch.'});
     assert.equal((await sendToGhl(data,'test-id')).ok,true);
     const sent=calls.at(-1);
-    assert.equal(sent.url,`https://services.leadconnectorhq.com/${kind}`);
+    // One intake path: every form posts to the same webhook.
+    assert.equal(sent.url,'https://services.leadconnectorhq.com/appointment');
+    assert.equal(sent.body.form_source,kind);
     assert.equal(sent.body.phone,'+16625550100');
     assert.equal(sent.body.sms_informational_consent,info?'yes':'no');
     assert.equal(sent.body.sms_marketing_consent,marketing?'yes':'no');
@@ -89,7 +91,7 @@ test('the payload is a fixed list of fields, so a new form field cannot reach GH
   const params=['gclid','gbraid','wbraid','fbclid','utm_source','utm_medium','utm_campaign','utm_term','utm_content','campaign_id','adgroup_id','adset_id','ad_id'];
   for(const key of params){allowed.add(key);allowed.add('reporting_'+key);}
   const everything=Object.fromEntries(params.map(key=>[key,'x1']));
-  for(const data of [submission({attribution:everything}),submission({kind:'campaign',campaign:'emergency',answers:{problem:'Severe toothache',reachTime:'This morning'},attribution:everything})])
+  for(const data of [submission({attribution:everything,smsInformational:true,smsMarketing:true}),submission({kind:'campaign',campaign:'emergency',answers:{problem:'Severe toothache',reachTime:'This morning'},attribution:everything})])
     for(const key of Object.keys(webhookPayload(data,'id'))) assert.ok(allowed.has(key),`unexpected field sent to GHL: ${key}`);
 });
 test('reporting distinguishes untagged enquiries and never reuses missing campaign values',()=>{
@@ -153,9 +155,11 @@ test('all five landing pages reach GHL through appointment intake with their sou
 test('missing config, wrong host, network and non-2xx errors are observable without throwing',async()=>{
   const data=submission();
   assert.equal((await modules()('src/lib/ghl.ts').sendToGhl(data,'id')).ok,false);
-  assert.equal((await modules(()=>{throw Error('must not send');},{GHL_CONTACT_WEBHOOK_URL:'https://example.com'})('src/lib/ghl.ts').sendToGhl(data,'id')).ok,false);
+  assert.equal((await modules(()=>{throw Error('must not send');},{GHL_APPOINTMENT_WEBHOOK_URL:'https://example.com'})('src/lib/ghl.ts').sendToGhl(data,'id')).ok,false);
+  // The old contact webhook on its own is no longer enough to send anything.
+  assert.equal((await modules(()=>{throw Error('must not send');},{GHL_CONTACT_WEBHOOK_URL:'https://services.leadconnectorhq.com/contact'})('src/lib/ghl.ts').sendToGhl(data,'id')).ok,false);
   for(const fetchImpl of [async()=>new Response('',{status:500}),async()=>{throw Error('timeout');}]) {
-    assert.equal((await modules(fetchImpl,{GHL_CONTACT_WEBHOOK_URL:'https://services.leadconnectorhq.com/contact'})('src/lib/ghl.ts').sendToGhl(data,'id')).ok,false);
+    assert.equal((await modules(fetchImpl,{GHL_APPOINTMENT_WEBHOOK_URL:'https://services.leadconnectorhq.com/appointment'})('src/lib/ghl.ts').sendToGhl(data,'id')).ok,false);
   }
 });
 test('displayed and structured office hours agree',()=>{
