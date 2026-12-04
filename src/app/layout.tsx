@@ -7,7 +7,11 @@ import { AdAttribution } from "@/components/site/AdAttribution";
 import { CallTracking } from "@/components/site/CallTracking";
 import { JsonLd } from "@/components/site/JsonLd";
 import { siteGraph } from "@/lib/schema";
-import { GA_MEASUREMENT_ID, analyticsEnabled } from "@/lib/analytics";
+import {
+  FATHOM_SITE_ID,
+  GA_MEASUREMENT_ID,
+  analyticsEnabled,
+} from "@/lib/analytics";
 import { GOOGLE_ADS_ID, GOOGLE_ADS_PHONE_LABEL } from "@/lib/conversions";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -183,6 +187,27 @@ export default function RootLayout({
         <AdAttribution />
         <Analytics />
         <SpeedInsights />
+        {/*
+          Fathom, the cookieless count of visits.
+
+          `defer` keeps it out of the way of parsing, the same as Fathom's own
+          snippet. `data-spa="auto"` is the one addition to that snippet: the
+          App Router changes pages through the History API without loading a
+          new document, and without it Fathom would count the page a visitor
+          landed on and none of the ones they went on to read.
+
+          Held to production for the same reason Google Analytics is, so the
+          clicks made while reviewing a preview build do not land in the
+          practice's numbers.
+        */}
+        {analyticsEnabled && (
+          <script
+            src="https://cdn.usefathom.com/script.js"
+            data-site={FATHOM_SITE_ID}
+            data-spa="auto"
+            defer
+          />
+        )}
         {/*
           The handshake with Google's origins, started early.
 

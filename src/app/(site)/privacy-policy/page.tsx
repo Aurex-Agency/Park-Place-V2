@@ -52,7 +52,8 @@ const sections = [
     heading: "Cookies, analytics and advertising",
     body: [
       "This website uses Google Analytics to understand how people find and use it: which pages are read, which are not, and whether anything is broken. Google Analytics sets first-party cookies in your browser to tell one visit apart from the next.",
-      "We use it to see patterns across everybody who visits, not to identify you. We do not sell the information and we do not combine it with your patient records.",
+      "We also use Fathom Analytics to count visits and see which pages are read. Fathom does not use cookies and does not follow you from one website to another.",
+      "We use both to see patterns across everybody who visits, not to identify you. We do not sell the information and we do not combine it with your patient records.",
       "We advertise on Google, and may advertise on other services such as Facebook. If you arrive here from one of our advertisements, the link carries a code that tells us which advertisement you clicked. It does not contain your name or your contact details. Your browser keeps that code for up to 90 days. If you send us a form in that time, the code comes with your enquiry, so we can tell which advertisements lead people to get in touch.",
       "When you send a form after clicking one of our Google advertisements, Google is told that an enquiry followed that click. We do not send Google your name, your contact details or anything you wrote. If you arrive from a Google advertisement, the phone number you see on this site may be a Google forwarding number. It rings our office as normal and lets Google count the call.",
       "We have switched off the settings that would let Google use your visit here to show you advertisements elsewhere.",
@@ -88,7 +89,7 @@ export default function Page() {
 
       <div className="section">
         <div className="shell-narrow flex flex-col gap-12">
-          <p className="text-taupe">Updated November 30, 2026. <a href="/terms-of-service" className="text-rose-deep underline underline-offset-4">SMS Terms of Service</a></p>
+          <p className="text-taupe">Updated December 4, 2026. <a href="/terms-of-service" className="text-rose-deep underline underline-offset-4">SMS Terms of Service</a></p>
           {sections.map((section) => (
             <section key={section.heading}>
               <Reveal>

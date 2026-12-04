@@ -7,6 +7,9 @@
  */
 export const GA_MEASUREMENT_ID = "G-DRM0YMY3XZ";
 
+/** The Fathom site ID. Public in the same way, and for the same reason. */
+export const FATHOM_SITE_ID = "ETBSIIRB";
+
 /**
  * Whether to load it.
  *
