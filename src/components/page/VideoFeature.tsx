@@ -48,59 +48,63 @@ export function VideoFeature({ video }: { video: ServiceVideo }) {
 
   return (
     <div>
-      {/* Edge to edge on a phone, where every pixel of width makes the words
-          inside the video easier to read. */}
-      <div className="relative -mx-6 aspect-video overflow-hidden bg-espresso shadow-[var(--shadow-lg)] sm:mx-0 sm:rounded-[var(--radius-card)]">
-        <Image
-          src={video.poster}
-          alt={started ? "" : video.posterAlt}
-          fill
-          priority
-          fetchPriority="high"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 92vw, (max-width: 1248px) 54vw, 650px"
-          className="object-cover"
-        />
+      {/* Framed like a print on the wall: a rose gold edge, then a white mount,
+          then the picture. The frame is padding, so the 16:9 box inside it is
+          the same size before and after the video starts. */}
+      <div className="video-frame">
+        <div className="relative aspect-video overflow-hidden rounded-[0.65rem] bg-espresso sm:rounded-[0.8rem]">
+          <Image
+            src={video.poster}
+            alt={started ? "" : video.posterAlt}
+            fill
+            priority
+            fetchPriority="high"
+            sizes="(max-width: 1024px) 90vw, (max-width: 1248px) 54vw, 650px"
+            /* Sits the smile above the button rather than behind it. */
+            className="object-cover object-[50%_68%]"
+          />
 
-        {started ? (
-          <video
-            ref={player}
-            /* Cover, so no hairline of the photograph shows where the frame
-               rounds to a part pixel. Full screen still shows all of it. */
-            className="absolute inset-0 h-full w-full object-cover"
-            src={video.src}
-            aria-label={video.title}
-            controls
-            playsInline
-            onEnded={() => {
-              if (finished.current) return;
-              finished.current = true;
-              report("video_complete");
-            }}
-          >
-            {/* The words are already part of the picture, so this track is
-                there to be switched on rather than shown on top of them. */}
-            <track
-              kind="captions"
-              src={video.captions}
-              srcLang="en"
-              label="English"
-            />
-          </video>
-        ) : (
-          <button type="button" onClick={play} className="video-cover">
-            <span className="video-cta">
-              <span aria-hidden="true" className="video-play">
-                <svg width="18" height="20" viewBox="0 0 18 20">
-                  <path
-                    d="M3 2.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4A1 1 0 0 0 3 2.6Z"
-                    fill="currentColor"
-                  />
-                </svg>
+          {started ? (
+            <video
+              ref={player}
+              /* Cover, so no hairline of the photograph shows where the frame
+                 rounds to a part pixel. Full screen still shows all of it. */
+              className="absolute inset-0 h-full w-full object-cover"
+              src={video.src}
+              aria-label={video.title}
+              controls
+              playsInline
+              onEnded={() => {
+                if (finished.current) return;
+                finished.current = true;
+                report("video_complete");
+              }}
+            >
+              {/* The words are already part of the picture, so this track is
+                  there to be switched on rather than shown on top of them. */}
+              <track
+                kind="captions"
+                src={video.captions}
+                srcLang="en"
+                label="English"
+              />
+            </video>
+          ) : (
+            <button type="button" onClick={play} className="video-cover">
+              <span className="video-cta">
+                <span aria-hidden="true" className="video-play">
+                  <svg width="18" height="20" viewBox="0 0 18 20">
+                    <path
+                      d="M3 2.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4A1 1 0 0 0 3 2.6Z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </span>
+                <span className="video-cta-text">{video.cta}</span>
               </span>
-              <span className="text-left text-balance">{video.cta}</span>
-            </span>
-          </button>
-        )}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
