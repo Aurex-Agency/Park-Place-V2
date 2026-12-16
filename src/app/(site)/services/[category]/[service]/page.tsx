@@ -10,6 +10,7 @@ import { serviceGraph } from "@/lib/schema";
 import { JsonLd } from "@/components/site/JsonLd";
 import { FaqSection } from "@/components/site/FaqSection";
 import { PageHeader } from "@/components/page/PageHeader";
+import { VideoFeature } from "@/components/page/VideoFeature";
 import { Blocks } from "@/components/page/Blocks";
 import { CtaBand } from "@/components/page/CtaBand";
 import { RelatedServices } from "@/components/page/RelatedServices";
@@ -104,6 +105,7 @@ export default async function ServicePage({
         note={item.note}
         crumbs={crumbs}
         callFirst={item.urgent}
+        media={item.video && <VideoFeature video={item.video} />}
       />
 
       <div className="section">
