@@ -19,6 +19,22 @@ export type Block =
       items: { label: string; href: string; note?: string }[];
     };
 
+/** A video that takes the place of the photograph in the page header. */
+export type ServiceVideo = {
+  /** Short fixed name for reporting. Must also be listed in analytics-events. */
+  id: string;
+  src: string;
+  captions: string;
+  poster: string;
+  posterAlt: string;
+  title: string;
+  /** The words on the play button. */
+  cta: string;
+  bookingLabel: string;
+  /** What is said, word for word, for anyone who would rather read it. */
+  transcript: string[];
+};
+
 export type ServiceDetail = {
   slug: string;
   title: string;
@@ -28,6 +44,7 @@ export type ServiceDetail = {
   image: string;
   imageAlt: string;
   note?: string;
+  video?: ServiceVideo;
   /**
    * Whether the honest next step is a telephone call rather than a form.
    *
@@ -455,6 +472,25 @@ export const serviceCategories: ServiceCategory[] = [
         image: "/images/smile-closeup.jpg",
         imageAlt: "A finished veneer case at Park Place Dental",
         note: "Same day porcelain veneers, $5,000.00 for 8 teeth.",
+        video: {
+          id: "veneers_vsl",
+          src: "/videos/veneers-vsl.mp4",
+          captions: "/videos/veneers-vsl.en.vtt",
+          poster: "/images/smile-closeup.jpg",
+          posterAlt: "A finished veneer case at Park Place Dental",
+          title: "Veneers at Park Place Dental",
+          cta: "Watch this quick video to learn about our veneers",
+          bookingLabel: "Book your free smile consultation",
+          transcript: [
+            "Most veneers take weeks. Ours don't have to. At most offices, your veneers are made at an outside lab. That usually means a few visits, temporary teeth, weeks of waiting on someone who has never met you.",
+            "At Park Place Dental in Booneville, the lab is down the hall. Your new smile can be designed right here, on screen, around your face and your bite. Then it's shaped from a solid block of porcelain in our own milling machines, and finished by our team to match the teeth around it. Same building. Same team. Start to finish.",
+            "And before anything is made, we can show you a 3D preview of your new smile, so you know where you're headed before you even decide a thing.",
+            "Because it all happens under one roof, same-day veneers are possible here. And a full set can be finished in as little as a day or two. Not weeks. Every smile is different, so we'll tell you exactly what to expect for yours.",
+            "Here are a couple of real smiles from our office.",
+            "And it may cost less than you'd expect. A same-day set of eight veneers here runs around $5,000. Your exact price depends on your smile, and that's what the consultation is for. But that consultation is free.",
+            "Tap the button below this video, or give us a call. Come see what your smile could look like.",
+          ],
+        },
         blocks: [
           {
             kind: "prose",

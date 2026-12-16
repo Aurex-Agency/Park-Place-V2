@@ -1,6 +1,6 @@
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { trackLeadOutcome, trackPhoneClick } from '../src/lib/analytics-events.ts';
+import { trackLeadOutcome, trackPhoneClick, trackVideo } from '../src/lib/analytics-events.ts';
 
 afterEach(() => { delete globalThis.window; });
 
@@ -40,4 +40,15 @@ test('queues the early event through the initializer without needing the remote 
   trackLeadOutcome('lead_submitted', 'appointment');
   assert.equal(queue.length, 1);
   assert.equal(queue[0][1], 'generate_lead');
+});
+
+test('video events carry only a known video name', () => {
+  const calls = [];
+  globalThis.window = { gtag: (...args) => calls.push(args) };
+  trackVideo('video_start', 'veneers_vsl');
+  trackVideo('video_complete', 'patient@example.test');
+  assert.deepEqual(calls, [
+    ['event', 'video_start', { video: 'veneers_vsl' }],
+    ['event', 'video_complete', { video: 'unknown' }],
+  ]);
 });

@@ -53,3 +53,12 @@ export function trackPhoneClick(placement: string) {
   // link click does not establish that a call connected or a patient booked.
   send("call_started", { placement: allowed.includes(placement) ? placement : "page" });
 }
+
+export function trackVideo(
+  event: "video_start" | "video_complete",
+  video: string,
+) {
+  // A closed list, like the placements above. The page is in the pageview.
+  const allowed = ["veneers_vsl"];
+  send(event, { video: allowed.includes(video) ? video : "unknown" });
+}

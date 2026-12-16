@@ -447,6 +447,107 @@
     }
   }
 
+  /* ---------- Video ---------- */
+  /* The darker metal, because the bright one vanishes against a white mount. */
+  .video-frame {
+    padding: 0.5rem;
+    border: 2px solid transparent;
+    border-radius: 1.1rem;
+    background:
+      linear-gradient(var(--color-white), var(--color-white)) padding-box,
+      var(--metal-rose-text) border-box;
+    box-shadow: var(--shadow-md);
+  }
+
+  /* The whole picture is the button. The label sits low so it covers as little
+     of the photograph as it can, on a shade that keeps it readable. */
+  .video-cover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0.6rem;
+    cursor: pointer;
+    background-image: linear-gradient(
+      180deg,
+      rgba(42, 30, 23, 0) 45%,
+      rgba(42, 30, 23, 0.55) 100%
+    );
+  }
+
+  /* Inside the frame, because the frame clips anything outside it. */
+  .video-cover:focus-visible {
+    outline: 3px solid var(--color-white);
+    outline-offset: -6px;
+    border-radius: 0.8rem;
+  }
+
+  .video-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.35rem 1rem 0.35rem 0.35rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-white);
+    color: var(--color-espresso);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    box-shadow: var(--shadow-lg);
+    transition:
+      transform 0.4s var(--ease-out-soft),
+      background-color 0.3s ease;
+  }
+
+  /* Wrapped text fills the width it is given, which left the button half empty
+     on a phone. Measured for two even lines. */
+  .video-cta-text {
+    max-width: 10.4rem;
+    text-align: left;
+    text-wrap: balance;
+  }
+
+  .video-play {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background-color: var(--color-rose-deep);
+    color: var(--color-white);
+  }
+
+  .video-play svg { translate: 1px 0; }
+
+  /* One soft ring, drawn outwards. Compositor only. */
+  .video-play::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid var(--color-rose);
+    animation: video-ring 2.6s var(--ease-out-soft) infinite;
+  }
+
+  @media (hover: hover) {
+    .video-cover:hover .video-cta {
+      transform: translateY(-3px);
+      background-color: var(--color-rose-wash);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .video-frame { padding: 0.75rem; border-radius: 1.4rem; }
+    .video-cover { padding: 1.25rem; }
+    .video-cta { gap: 0.85rem; padding: 0.45rem 1.6rem 0.45rem 0.45rem; font-size: 1.05rem; }
+    .video-cta-text { max-width: none; }
+    .video-play { width: 3.25rem; height: 3.25rem; }
+  }
+
   /* ---------- Surfaces ---------- */
   .card {
     background-color: var(--color-white);
@@ -486,6 +587,11 @@
 @keyframes marquee-y {
   from { transform: translateY(0); }
   to   { transform: translateY(-50%); }
+}
+
+@keyframes video-ring {
+  from     { opacity: 0.8; transform: scale(1); }
+  70%, to  { opacity: 0; transform: scale(1.35); }
 }
 
 .animate-marquee-y {
@@ -691,6 +797,11 @@
 
   .animate-marquee-y {
     animation: none !important;
+  }
+
+  .video-play::after {
+    animation: none !important;
+    opacity: 0;
   }
 
   /* Headline lines start translated a full line below their own mask, so a
