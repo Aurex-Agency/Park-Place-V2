@@ -115,21 +115,10 @@ homepage. That is wrong, and it is corrected here.
 
 ## The hero image
 
-The entryway render is in place at `public/images/hero-entryway.png`.
-
-It is kept as a PNG because the image is mostly dark with wide, smooth
-gradients, which is where a re-encoded JPEG would band. Next serves AVIF and
-WebP from it either way.
-
-The file is 1672px wide, which is its native size. The srcset is capped there
-so Next does not upscale. If a larger export exists it is worth dropping in,
-since 1672px is a little soft on a high density desktop display. Same filename,
-no code change.
-
-The hero layout is tuned to this specific frame. If the image is ever swapped
-for a different composition, re-check the copy against it. There is a note in
-[`docs/DESIGN.md`](docs/DESIGN.md) explaining how the safe text zone was
-measured.
+The homepage and both social cards use the September 2026 office photo
+`DSC08223.jpg`, published as `public/images/operatory-window.jpg`. The
+window and blinds are as photographed. Check the desktop and phone crops
+and text contrast when changing the photo.
 
 ## Photographs
 
@@ -162,7 +151,7 @@ homepage and the team page show them.
 
 From the earlier set, still worth flagging:
 
-- `smile-before-after-2.jpg` carries a visible "PicCollage" watermark.
+- `smile-before-after-2.webp` carries a visible "PicCollage" watermark.
 - `goodwin-treating-patient.jpg` has a social media sticker burned into it. It
   is unused for that reason.
 

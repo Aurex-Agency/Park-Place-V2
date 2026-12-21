@@ -471,11 +471,10 @@ export const serviceCategories: ServiceCategory[] = [
         lead: "Veneers are one of the most effective ways to address a variety of cosmetic dental concerns, including chipped, stained, or uneven teeth. At Park Place Dental, we offer custom-designed porcelain veneers that blend seamlessly with your natural teeth, giving you a radiant, confident smile.",
         image: "/images/smile-closeup.jpg",
         imageAlt: "A finished veneer case at Park Place Dental",
-        note: "Same day porcelain veneers, $5,000.00 for 8 teeth.",
         video: {
           id: "veneers_vsl",
-          src: "/videos/veneers-vsl.mp4",
-          captions: "/videos/veneers-vsl.en.vtt",
+          src: "/videos/veneers-vsl.mp4?v=2",
+          captions: "/videos/veneers-vsl.en.vtt?v=2",
           poster: "/images/smile-closeup.jpg",
           posterAlt: "A finished veneer case at Park Place Dental",
           title: "Veneers at Park Place Dental",
@@ -487,7 +486,6 @@ export const serviceCategories: ServiceCategory[] = [
             "And before anything is made, we can show you a 3D preview of your new smile, so you know where you're headed before you even decide a thing.",
             "Because it all happens under one roof, same-day veneers are possible here. And a full set can be finished in as little as a day or two. Not weeks. Every smile is different, so we'll tell you exactly what to expect for yours.",
             "Here are a couple of real smiles from our office.",
-            "And it may cost less than you'd expect. A same-day set of eight veneers here runs around $5,000. Your exact price depends on your smile, and that's what the consultation is for. But that consultation is free.",
             "Tap the button below this video, or give us a call. Come see what your smile could look like.",
           ],
         },
@@ -572,7 +570,7 @@ export const serviceCategories: ServiceCategory[] = [
         metaDescription:
           "Personalized smile makeovers combining veneers, whitening, crowns and implants in Booneville, Mississippi.",
         lead: "A smile makeover combines advanced cosmetic and restorative treatments to improve the look, function, and balance of your smile. At Park Place Dental, every plan is customized to you.",
-        image: "/images/smile-before-after-2.jpg",
+        image: "/images/smile-before-after-2.webp",
         imageAlt: "Before and after a smile makeover at Park Place Dental",
         blocks: [
           {

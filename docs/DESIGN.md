@@ -234,7 +234,7 @@ position rather than trusted.
 image travels 12% of the layer, roughly 0.84 of page speed, and gains a slow
 push in from scale 1 to 1.08. The copy moves the other way, up 26%, and fades
 out by 62% of the section. Buying a stronger effect by making the layer taller
-would upscale a 1672px render and soften the hero from the first frame, so the
+would upscale the photograph and soften the hero from the first frame, so the
 extra depth is taken from the foreground instead, where it is free.
 
 Scaling up only ever adds coverage, which is why the push in needs no slack of
@@ -497,33 +497,11 @@ of 8,000 people. The copy says what it does and leaves the superlatives alone.
 
 ## The hero
 
-The hero photograph is a render of the entryway looking through to a treatment
-room. Two things about it shaped the layout.
-
-The wall in the render carries the practice's own etched wordmark, including
-the line "Booneville, Mississippi". The hero eyebrow originally read the same
-words, which put them on screen twice, so the eyebrow became "Close to Home".
-
-The bright doorway and window sit in the centre and right of the frame. Text
-placed there measured 2.59:1 against the background, and no reasonable scrim
-fixed it without flattening the render. Mapping the frame band by band showed
-the safe zone for light text is about 34rem wide above the floor line, and the
-full width below it. So the copy column is capped at 34rem, the display size
-comes down to 4.25rem, and the headline breaks to three lines. That keeps every
-run over the dark left mass with no extra darkening of the image.
-
-Narrow viewports crop hard to the centre of the frame, which is the brightest
-part, so below the medium breakpoint the image is positioned at 18 percent and
-the second scrim is switched off. Stacking both scrims on a phone crushed the
-photograph to a flat brown.
-
-Measured against the real rendered background, with the copy hidden and each
-text box read from the DOM: eyebrow 5.11:1, headline 3.58:1 at worst, subhead
-4.98:1. Headlines are 68px, so 3.0:1 is their threshold.
-
-The render is 1672px wide natively, so the srcset is capped there rather than
-letting Next upscale to 3840. A larger export would sharpen it on high density
-desktop displays.
+The homepage uses the Booneville treatment room photographed in September
+2026. The chair and window sit toward the right, leaving wall space behind
+the headline. The portrait photo is cropped vertically on wide displays.
+On phones, position the crop toward the window and darken the background
+behind the copy. Check both crops whenever the source photo changes.
 
 ## What the reference gave us, and what we changed
 

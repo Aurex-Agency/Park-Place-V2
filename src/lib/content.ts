@@ -73,9 +73,9 @@ export const hero = {
     "Family dental care, same-day crowns and restorative treatment in Booneville, with an in-house dental lab. Call Park Place Dental or request an appointment with our team.",
   primaryCta: { label: "Book an appointment", href: "/book-an-appointment" },
   secondaryCta: { label: "Explore our services", href: "/services" },
-  image: "/images/hero-entryway.jpg",
+  image: "/images/operatory-window.jpg",
   imageAlt:
-    "The entry hall at Park Place Dental looking through to a treatment room filled with afternoon light",
+    "A dental chair beside the window in a Park Place Dental treatment room in Booneville",
 } as const;
 
 export const welcome = {
@@ -262,7 +262,7 @@ export const smileGallery = {
   cta: { label: "View the gallery", href: "/services/cosmetic-dentistry/smile-gallery-before-after" },
   cases: [
     { image: "/images/smile-before-after-1.jpg", alt: "Before and after a cosmetic case at Park Place Dental" },
-    { image: "/images/smile-before-after-2.jpg", alt: "Before and after a second cosmetic case at Park Place Dental" },
+    { image: "/images/smile-before-after-2.webp", alt: "Before and after a second cosmetic case at Park Place Dental" },
   ],
 } as const;
 

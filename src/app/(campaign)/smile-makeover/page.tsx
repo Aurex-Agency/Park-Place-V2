@@ -23,7 +23,8 @@ export const metadata: Metadata = {
  * Both originals carry a PIC COLLAGE watermark across the lower photograph,
  * which is not something to put in front of someone deciding whether to spend
  * four figures on their smile. These are trimmed copies with the badge cropped
- * away; the originals are untouched beside them. Each caption names the
+ * away. The full and cropped smile makeover photos share the same localized
+ * repair of confirmed temporary debris. Each caption names the
  * treatment the practice's own service pages attribute to that case, so
  * nothing here claims a procedure that was not performed.
  */
@@ -34,7 +35,7 @@ const GALLERY = [
     caption: "Professional whitening",
   },
   {
-    src: "/images/smile-before-after-2-clean.jpg",
+    src: "/images/smile-before-after-2-clean.webp",
     alt: "Before and after a smile makeover at Park Place Dental",
     caption: "Full smile makeover",
   },
