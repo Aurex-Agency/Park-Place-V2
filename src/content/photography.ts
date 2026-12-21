@@ -96,11 +96,13 @@ export const photos = {
     "Dr. Rebecca McDougald working under magnifying loupes at Park Place Dental",
     "Working under magnification",
   ),
-  exteriorSign: portrait(
-    "exterior-sign",
-    "The Park Place Dental sign outside the practice on North 3rd Street",
-    "The sign out front on North 3rd Street",
-  ),
+  exteriorSign: {
+    src: "/images/exterior-sign.webp",
+    alt: "The Park Place Dental sign outside the practice on North 3rd Street",
+    caption: "The sign out front on North 3rd Street",
+    width: 1500,
+    height: 2000,
+  },
   exteriorBuilding: landscape(
     "exterior-building",
     "The Park Place Dental building, brick with a columned porch, on North 3rd Street in Booneville",

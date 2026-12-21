@@ -34,10 +34,7 @@ export function Hero() {
   const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
 
   /**
-   * A slow push in. Scaling up only ever adds coverage, so unlike travel it
-   * costs no slack. It also keeps the base framing sharp: the source render is
-   * 1672px, and buying a stronger parallax through a taller layer instead
-   * would upscale the photograph and soften it from the first frame.
+   * A slow push in adds coverage without increasing the parallax travel.
    */
   const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
 
@@ -73,8 +70,6 @@ export function Hero() {
           fetchPriority="high"
           quality={90}
           /*
-            The render is 1672px wide, so anything larger is an upscale.
-
             On phones this deliberately asks for slightly fewer pixels than the
             screen's full device ratio: 76vw at a 412px viewport resolves to an
             828px file rather than a 1080px one, which is a third fewer bytes
@@ -83,8 +78,8 @@ export function Hero() {
             sits behind a heavy scrim with text over it, where the difference is
             not visible and the loading time is.
           */
-          sizes="(max-width: 768px) 76vw, (max-width: 1672px) 100vw, 1672px"
-          className="object-cover object-[18%_center] md:object-center"
+          sizes="(max-width: 768px) 76vw, (max-width: 1500px) 100vw, 1500px"
+          className="object-cover object-[75%_center] md:object-[center_47%]"
         />
       </motion.div>
 
@@ -95,19 +90,27 @@ export function Hero() {
         className="absolute inset-0 z-[1]"
         style={{
           background:
-            "linear-gradient(180deg, rgba(42,30,23,0.45) 0%, rgba(42,30,23,0.18) 30%, rgba(42,30,23,0.60) 68%, rgba(42,30,23,0.90) 100%)",
+            "linear-gradient(180deg, rgba(42,30,23,0.45) 0%, rgba(42,30,23,0.40) 30%, rgba(42,30,23,0.73) 68%, rgba(42,30,23,0.90) 100%)",
         }}
       />
 
-      {/* A second scrim from the left, only where the layout is wide enough
-          for the copy to sit beside the photograph rather than beneath it.
-          Stacking both on a phone crushes the image to a flat brown. */}
+      {/* On phones the lamp sits directly behind the eyebrow and headline. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 z-[1] md:hidden"
+        style={{
+          background:
+            "linear-gradient(180deg, transparent 5%, rgba(42,30,23,0.54) 25%, rgba(42,30,23,0.46) 40%, rgba(42,30,23,0.30) 56%, transparent 80%)",
+        }}
+      />
+
+      {/* On wide screens the copy sits over the wall to the left. */}
       <div
         aria-hidden="true"
         className="absolute inset-0 z-[1] hidden md:block"
         style={{
           background:
-            "linear-gradient(90deg, rgba(42,30,23,0.52) 0%, rgba(42,30,23,0.22) 45%, rgba(42,30,23,0) 74%)",
+            "linear-gradient(90deg, rgba(42,30,23,0.58) 0%, rgba(42,30,23,0.29) 45%, rgba(42,30,23,0) 74%)",
         }}
       />
 
@@ -128,7 +131,7 @@ export function Hero() {
       <div className="shell relative z-10 w-full pb-24 pt-40 md:pb-32">
         <div className="max-w-[34rem]">
           {/* Eyebrow */}
-          <p className="hero-eyebrow t-eyebrow !text-rose-mist">
+          <p className="hero-eyebrow t-eyebrow !text-linen">
             {hero.eyebrow}
           </p>
 
@@ -158,7 +161,7 @@ export function Hero() {
             waited for hydration plus a one second delay. Painted immediately,
             LCP lands with first paint instead.
           */}
-          <p className="mt-7 max-w-[30rem] text-[1.0625rem] leading-relaxed text-linen/85 md:text-[1.15rem]">
+          <p className="mt-7 max-w-[30rem] text-[1.0625rem] leading-relaxed text-linen md:text-[1.15rem] md:text-linen/85">
             {hero.subhead}
           </p>
 

@@ -93,7 +93,7 @@ export default async function LocationPage({
         headline={headline}
         lead={place.lead}
         crumbs={crumbs}
-        image="/images/exterior-sign.jpg"
+        image="/images/exterior-sign.webp"
         imageAlt={`The Park Place Dental sign at ${practice.address.street} in Booneville, Mississippi`}
       />
 
