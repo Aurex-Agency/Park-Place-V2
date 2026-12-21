@@ -9,7 +9,7 @@ import { reportAdsConversion } from "@/lib/conversions";
 export type SubmitStatus = "idle" | "sending" | "sent" | "error";
 
 const FALLBACK =
-  "We could not send that just now. Please call the office and we will help straight away.";
+  "We could not confirm delivery. Please call the office during office hours before trying again.";
 
 /** Long enough to clear the server's minimum form age, with room to spare. */
 const TOKEN_SETTLE_MS = 2_300;
@@ -33,7 +33,7 @@ const TOKEN_STALE_MS = 45 * 60 * 1000;
  * practice's own endpoint, which is the only place they belong.
  */
 function report(
-  event: "lead_submitted" | "lead_failed",
+  event: "lead_submitted" | "lead_failed" | "inquiry_received" | "intake_pending",
   payload: Record<string, unknown>,
   extra: Record<string, string | number | boolean>,
 ) {
@@ -131,7 +131,7 @@ export function useSubmit() {
     });
 
     const result = (await response.json().catch(() => null)) as
-      | { ok?: boolean; error?: string; retry?: boolean; confirmed?: boolean }
+      | { ok?: boolean; error?: string; retry?: boolean; confirmed?: boolean; crmAccepted?: boolean; newPatientLead?: boolean; adsEligible?: boolean }
       | null;
 
     return { response, result };
@@ -144,16 +144,9 @@ export function useSubmit() {
     setError(null);
     setConfirmed(true);
 
-    const hadNoToken = !token.current;
-    if (isStale()) {
-      await loadToken();
-      if (hadNoToken) {
-        // On this rare path the token is brand new, and the server rejects a
-        // form that was answered faster than a person could type. Wait it out
-        // rather than be turned away for it.
-        await new Promise((resolve) => setTimeout(resolve, TOKEN_SETTLE_MS));
-      }
-    }
+    if (isStale()) await loadToken();
+    const remaining = mintedAt.current + TOKEN_SETTLE_MS - Date.now();
+    if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
 
     try {
       let { response, result } = await post(payload);
@@ -169,7 +162,7 @@ export function useSubmit() {
         ({ response, result } = await post(payload));
       }
 
-      if (!response.ok || !result?.ok) {
+      if (!response.ok || result?.ok !== true) {
         /*
          * A failed enquiry is the event worth counting. Nobody watches a
          * server log, and until this was here a run of failures looked
@@ -183,11 +176,18 @@ export function useSubmit() {
       }
 
       accepted.current = true;
-      /* The one place a lead is reported to Google Ads, for every form on the
-         site. It sits behind `accepted`, so it runs once per enquiry. */
-      if (attempt.current) reportAdsConversion(attempt.current.id);
-      report("lead_submitted", payload, { confirmed: result.confirmed !== false });
-      setConfirmed(result.confirmed !== false);
+      // Never count a general message, a returning patient, a partial
+      // delivery or a response from a server without qualification flags.
+      const delivered = response.status === 200 && result.crmAccepted === true;
+      const lead = delivered && result.newPatientLead === true
+        && (payload.kind === "campaign" || payload.kind === "appointment")
+        && payload.newPatient === "Yes";
+      if (lead && result.adsEligible === true && attempt.current) {
+        reportAdsConversion(attempt.current.id);
+      }
+      report(!delivered ? "intake_pending" : lead ? "lead_submitted" : "inquiry_received",
+        payload, { confirmed: result.confirmed === true });
+      setConfirmed(result.confirmed === true);
       setStatus("sent");
       return true;
     } catch {

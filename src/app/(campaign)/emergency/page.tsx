@@ -55,11 +55,11 @@ export default function Page() {
       <section className="bg-linen pt-10 pb-14 md:pt-14 md:pb-16">
         <div className="shell-narrow text-center">
           <h1 className="t-display">
-            Same-Day Emergency Dental Appointments in Booneville
+            Emergency Dental Care in Booneville
           </h1>
           <p className="t-lead mx-auto mt-6 max-w-[32rem]">
-            Severe toothache? Broken tooth? Swelling? Call now. We keep time
-            open for urgent visits every day.
+            Toothache, broken tooth or swelling? Call during office hours to
+            check availability. Same-day visits depend on openings.
           </p>
 
           <div className="mt-9 flex justify-center">
@@ -85,8 +85,8 @@ export default function Page() {
           </div>
 
           <p className="mx-auto mt-6 max-w-[30rem] text-[0.95rem] leading-relaxed text-taupe">
-            Open {practice.hours}. After-hours callers: leave a message and we
-            will call you first thing in the morning.
+            Regular hours are {practice.hours}. We review after-hours messages
+            when the office reopens. For a life-threatening emergency, call 911.
           </p>
         </div>
       </section>
@@ -168,8 +168,7 @@ export default function Page() {
       <section className="bg-white py-14 md:py-16">
         <div className="shell-narrow text-center">
           <p className="text-[1.05rem] text-espresso">
-            Do not wait. Dental problems get worse and more expensive by the
-            day.
+            Call before coming in so we can check for an opening.
           </p>
           <div className="mt-7 flex flex-col items-center gap-4">
             <CallButton slug={campaign.slug} placement="closing" size="huge" />

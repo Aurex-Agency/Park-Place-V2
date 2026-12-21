@@ -63,9 +63,10 @@ const REACHABILITY_ANSWERS: Record<string, string> = {
 export function webhookPayload(data: Submission, submissionId: string) {
   const [firstName, ...lastName] = data.name.split(/\s+/);
   const digits = data.phone.replace(/\D/g, "");
-  const phone = digits.length === 10 ? `+1${digits}`
+  const phone = data.phone.startsWith("+") ? "+" + digits
+    : digits.length === 10 ? `+1${digits}`
     : digits.length === 11 && digits.startsWith("1") ? `+${digits}`
-    : data.phone.startsWith("+") ? `+${digits}` : data.phone;
+    : data.phone;
 
   const attribution = data.attribution ?? {};
   const formPage = data.smsConsent.source;
@@ -149,14 +150,29 @@ export async function sendToGhl(data: Submission, submissionId: string): Promise
     if (target.protocol !== "https:" || target.hostname !== "services.leadconnectorhq.com") {
       return { ok: false, error: "Invalid GHL webhook host" };
     }
-    const response = await fetch(target, {
+    const post = () => fetch(target, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(webhookPayload(data, submissionId)),
       signal: AbortSignal.timeout(10_000),
       redirect: "error",
     });
+    let response = await post();
+    // Retry only an explicit rate-limit rejection. A timeout or 5xx could
+    // already have started an automation. Respect longer waits via review.
+    if (response.status === 429) {
+      const wait = Number(response.headers.get("retry-after") ?? "1");
+      if (Number.isFinite(wait) && wait >= 0 && wait <= 2) {
+        await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+        response = await post();
+      }
+    }
     if (!response.ok) return { ok: false, error: `GHL HTTP ${response.status}` };
+    const result = await response.json().catch(() => null);
+    if (result?.success === false || result?.ok === false || result?.error ||
+        Number(result?.statusCode) >= 400) {
+      return { ok: false, error: "GHL rejected payload" };
+    }
     return { ok: true };
   } catch {
     // Never log the webhook URL or patient data. Do not blindly retry an

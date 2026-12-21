@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { EASE, lineMask } from "@/lib/motion";
 
 /**
@@ -99,13 +99,8 @@ export function MaskedHeading({
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.2 });
-  const reduced = useReducedMotion();
   const lines = text.split(" / ");
   const plain = lines.join(" ");
-
-  if (reduced) {
-    return <Tag className={className}>{plain}</Tag>;
-  }
 
   return (
     <Tag ref={ref} className={className} aria-label={plain}>

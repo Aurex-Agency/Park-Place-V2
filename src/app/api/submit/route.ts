@@ -1,34 +1,11 @@
-/**
- * The one endpoint behind every form on the website.
- *
- * Order of events, and the reason for it:
- *   1. Reject the obvious bots: a filled honeypot, a missing or forged form
- *      token, a flood from one address, or a message that is plainly a sales
- *      pitch. Each rejection is logged and answered honestly.
- *   2. Parse and validate on the server. The browser is not a witness.
- *   3. Send the notice to the practice and wait for it. If that fails the whole
- *      request fails, because a form that reports success while losing the
- *      submission is worse than a form that admits it is broken.
- *   4. Send the confirmation to the visitor. If that fails it is logged and the
- *      request still succeeds: the practice has the lead either way, and the
- *      visitor is better served by a missing receipt than by being told to
- *      start over on a message that did arrive.
- *
- * One rule governs all of the spam handling: never answer a rejection with a
- * fake success. An earlier version did, and when browser autofill started
- * tripping the honeypot, real enquiries vanished while the sender was told it
- * had worked. A person who is wrongly turned away must be able to see it and
- * pick up the phone, so every block returns an error that says so.
- */
+/** All forms use the same validation and delivery pipeline. */
 import { NextResponse } from "next/server";
 import { parseSubmission, HONEYPOT_FIELD } from "@/lib/forms";
 import { verifyFormToken, isTokenConfigured } from "@/lib/formToken";
 import { assessSubmission } from "@/lib/spam";
 import { practice } from "@/lib/content";
-import { noticeEmail, confirmationEmail } from "@/lib/email/templates";
-import { sendEmail, isEmailConfigured, CONTACT_TO } from "@/lib/email/send";
-import { createHash, randomUUID } from "node:crypto";
-import { sendToGhl } from "@/lib/ghl";
+import { isEmailConfigured } from "@/lib/email/send";
+import { deliver } from "@/lib/deliver";
 
 export const runtime = "nodejs";
 // Nothing about a submission is cacheable or knowable ahead of time.
@@ -78,7 +55,7 @@ function reject(reason: string, retry = false) {
   return NextResponse.json(
     {
       ok: false,
-      error: `We could not accept that message. Please call the office on ${practice.phone} and we will help straight away.`,
+      error: `We could not accept that message. Please call the office on ${practice.phone} during office hours.`,
       // Set only where a second attempt can honestly succeed. See the token
       // check below for the one case that qualifies.
       ...(retry ? { retry: true } : {}),
@@ -88,9 +65,14 @@ function reject(reason: string, retry = false) {
 }
 
 const GENERIC_FAILURE =
-  "We could not send that just now. Please call the office and we will help straight away.";
+  "We could not confirm delivery. Please call the office during office hours before trying again.";
 
 export async function POST(request: Request) {
+  if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
+    return new Response("This form requires JavaScript. Please call " + practice.phone + " during office hours.", {
+      status: 415, headers: { "Cache-Control": "no-store" },
+    });
+  }
   let body: unknown;
   try {
     body = await request.json();
@@ -165,70 +147,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: GENERIC_FAILURE }, { status: 500 });
   }
 
-  const notice = noticeEmail(data);
-  const noticeResult = await sendEmail({
-    to: CONTACT_TO,
-    subject: notice.subject,
-    html: notice.html,
-    text: notice.text,
-    // The front desk replies in one keystroke, straight to the patient.
-    replyTo: data.email,
-  });
-
-  if (!noticeResult.ok) {
-    console.error("[submit] notice FAILED:", noticeResult.error);
+  const result = await deliver(data, (body as Record<string, unknown>).submissionId);
+  if (!result.ok) {
     return NextResponse.json({ ok: false, error: GENERIC_FAILURE }, { status: 502 });
   }
-  // Logged so any submission can be traced to a specific message in Resend
-  // without having to reproduce it. "It did not arrive" is otherwise
-  // impossible to tell apart from "it was never sent".
-  console.log("[submit] notice sent:", noticeResult.id, "kind:", data.kind);
-
-  const requestedId = (body as Record<string, unknown>).submissionId;
-  const attemptId = typeof requestedId === "string" && /^[a-f0-9-]{36}$/i.test(requestedId)
-    ? requestedId : randomUUID();
-  // Bind a browser attempt to its validated form content. A reused UUID on
-  // a different form or changed enquiry must not suppress a new submission.
-  const submissionId = createHash("sha256").update(JSON.stringify({
-    attemptId,
-    ...data,
-    smsConsent: { ...data.smsConsent, recordedAt: undefined },
-  })).digest("hex");
-  const ghlResult = await sendToGhl(data, submissionId);
-  if (!ghlResult.ok) {
-    // The practice already has the full enquiry and consent record in Resend.
-    // A CRM outage must not prevent the visitor's existing email receipt.
-    console.error("[submit] GHL delivery FAILED:", ghlResult.error, "ref:", noticeResult.id);
-  } else {
-    console.log("[submit] GHL accepted:", submissionId, "kind:", data.kind);
-  }
-
-  /* No address means there is no receipt to send. The practice has the
-     request and will telephone, which is what this visitor asked for. */
-  if (!data.email) {
-    return NextResponse.json({ ok: true, confirmed: false, ref: noticeResult.id });
-  }
-
-  const confirmation = confirmationEmail(data);
-  const confirmationResult = await sendEmail({
-    to: data.email,
-    subject: confirmation.subject,
-    html: confirmation.html,
-    text: confirmation.text,
-    // If the patient replies to their receipt, it should reach the practice.
-    replyTo: CONTACT_TO,
-  });
-
-  if (confirmationResult.ok) {
-    console.log("[submit] confirmation sent:", confirmationResult.id);
-  } else {
-    console.error("[submit] confirmation FAILED:", confirmationResult.error);
-  }
-
-  return NextResponse.json({
-    ok: true,
-    confirmed: confirmationResult.ok,
-    // The Resend message id, so a submission can be looked up directly.
-    ref: noticeResult.id,
-  });
+  return NextResponse.json(result, { status: result.crmAccepted ? 200 : 202 });
 }

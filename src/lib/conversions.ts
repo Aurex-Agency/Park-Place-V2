@@ -20,7 +20,8 @@ type Gtag = (...args: unknown[]) => void;
  * Reports one lead to Google Ads, and nothing about the person.
  *
  * Called from exactly one place, useSubmit, and only after the server has
- * accepted the enquiry. An earlier version was also called from the landing
+ * accepted a new-patient enquiry with Google attribution and CRM acceptance.
+ * An earlier version was also called from the landing
  * page form, which counted every landing page lead twice and would have made
  * the campaigns look twice as effective as they are.
  *

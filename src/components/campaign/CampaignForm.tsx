@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { fieldClass, labelClass } from "@/components/page/formStyles";
 import { useSubmit } from "@/components/page/useSubmit";
+import { InquiryForm } from "@/components/page/InquiryForm";
 import { Honeypot } from "@/components/page/Honeypot";
 import { SmsConsent } from "@/components/page/SmsConsent";
 import { smsConsentPayload } from "@/lib/smsConsent";
@@ -12,8 +13,7 @@ import { phoneFor, type Campaign } from "@/content/campaigns";
 /**
  * The lead form on an advertising landing page.
  *
- * Five fields at most, because every additional one costs completions and
- * these pages exist to produce enquiries. The questions come from the campaign
+ * Service questions come from the campaign
  * definition, and the server accepts only the answers that definition lists.
  *
  * On success the visitor goes to a confirmation page rather than seeing an
@@ -42,6 +42,7 @@ export function CampaignForm({ campaign }: { campaign: Campaign }) {
       name: get("name"),
       email: get("email"),
       phone: get("phone"),
+      newPatient: get("newPatient"),
       answers,
       [HONEYPOT_FIELD]: get(HONEYPOT_FIELD),
       ...smsConsentPayload(data),
@@ -49,14 +50,12 @@ export function CampaignForm({ campaign }: { campaign: Campaign }) {
 
     if (!sent) return;
 
-    /* useSubmit has already reported this lead to GA4, to Vercel Analytics
-       and to Google Ads, the same way every other form on the site does.
-       Reporting it again here is what once counted each lead twice. */
+    // Only useSubmit may report a qualified conversion.
     router.push(`/request-received?from=${encodeURIComponent(campaign.slug)}`);
   }
 
   return (
-    <form onSubmit={handleSubmit} className="relative flex flex-col gap-5">
+    <InquiryForm onSubmit={handleSubmit} className="relative flex flex-col gap-5">
       <Honeypot />
 
       <div>
@@ -115,6 +114,18 @@ export function CampaignForm({ campaign }: { campaign: Campaign }) {
         </div>
       ))}
 
+      <div>
+        <label htmlFor="lp-newPatient" className={labelClass}>
+          Is this your first visit to Park Place Dental?
+        </label>
+        <select id="lp-newPatient" name="newPatient" defaultValue="" required className={fieldClass + " mt-2"}>
+          <option value="">Select one</option>
+          <option>Yes</option>
+          <option>No</option>
+          <option>Not sure</option>
+        </select>
+      </div>
+
       <SmsConsent />
 
       <button
@@ -141,6 +152,6 @@ export function CampaignForm({ campaign }: { campaign: Campaign }) {
           </>
         )}
       </p>
-    </form>
+    </InquiryForm>
   );
 }

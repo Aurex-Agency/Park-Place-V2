@@ -9,10 +9,7 @@ import { CallButton } from "@/components/campaign/CallButton";
 /**
  * What a visitor sees after sending a landing page form.
  *
- * A confirmation page rather than an inline message, for two reasons. It is
- * the only place to set the expectation that matters, which is when somebody
- * will ring, and a page load is something Google Ads can count, which an
- * inline state change is not.
+ * This page does not report conversions. Reloads must never count as leads.
  */
 export function Confirmation() {
   const params = useSearchParams();
@@ -42,12 +39,10 @@ export function Confirmation() {
             <h1 className="t-h1 mt-7">Thank you, we have your request</h1>
 
             <p className="mt-5 text-[1.1rem] leading-relaxed text-espresso">
-              We will call you within one business hour to schedule.
+              Our team will follow up during office hours. Your visit still needs to be confirmed.
             </p>
             <p className="mt-4 text-taupe">
-              We answer during office hours, {practice.hours}. If you sent this
-              in the evening or over a weekend, you will hear from us first
-              thing on the next working day.
+              Regular hours are {practice.hours}. We review after-hours requests when the office reopens.
             </p>
 
             <div className="mt-9">

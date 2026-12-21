@@ -8,7 +8,7 @@
  * essentially every machine.
  */
 import { practice, doctor } from "@/lib/content";
-import { describe, firstName, type Submission } from "@/lib/forms";
+import { describe, type Submission } from "@/lib/forms";
 import { PRODUCTION_URL } from "@/lib/site";
 
 const LINEN = "#faf6f2";
@@ -137,13 +137,14 @@ function plain(lines: Array<string>): string {
 }
 
 /** What lands in the practice inbox. */
-export function noticeEmail(data: Submission): {
+export function noticeEmail(data: Submission, reference?: string): {
   subject: string;
   html: string;
   text: string;
 } {
   const d = describe(data);
-  const received = new Date().toLocaleString("en-US", {
+  if (reference) d.rows.push(["Submission ID", reference]);
+  const received = new Date(data.smsConsent.recordedAt).toLocaleString("en-US", {
     timeZone: "America/Chicago",
     dateStyle: "full",
     timeStyle: "short",
@@ -154,7 +155,7 @@ export function noticeEmail(data: Submission): {
       ${detailRows(d.rows)}
     </table>
     ${longField(d.longFieldLabel, d.longFieldValue)}
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0;">
+    ${data.email ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0;">
       <tr>
         <td style="background-color:${ROSE_DEEP};border-radius:12px;">
           <a href="mailto:${esc(data.email)}" style="display:inline-block;padding:14px 26px;font-family:${SANS};font-size:15px;font-weight:500;color:${WHITE};text-decoration:none;">Reply to ${esc(
@@ -162,11 +163,9 @@ export function noticeEmail(data: Submission): {
           )}</a>
         </td>
       </tr>
-    </table>
+    </table>` : ""}
     <p style="margin:24px 0 0;font-family:${SANS};font-size:12px;line-height:1.7;color:${TAUPE};">
-      Received ${esc(received)} central time. Replying to this email goes
-      straight back to ${esc(data.name)}. A confirmation has already been sent
-      to them automatically.
+      Received ${esc(received)} central time. Check the submission ID in GoHighLevel before following up.
     </p>`;
 
   const text = plain([
@@ -178,7 +177,7 @@ export function noticeEmail(data: Submission): {
     d.longFieldValue,
     "",
     `Received ${received} central time.`,
-    "Replying to this email goes straight back to the sender.",
+    "Check the submission ID in GoHighLevel before following up.",
   ]);
 
   return { subject: d.noticeSubject, html: shell({
@@ -195,16 +194,11 @@ export function confirmationEmail(data: Submission): {
   html: string;
   text: string;
 } {
-  const d = describe(data);
-  const isAppointment = data.kind === "appointment";
-
-  const opening = isAppointment
-    ? `Thank you for asking to see us, ${firstName(data.name)}. Your request is with our front desk and someone will call you shortly to confirm a time that works.`
-    : `Thank you for getting in touch, ${firstName(data.name)}. Your message is with our front desk and someone will be back to you shortly.`;
-
+  const isAppointment = data.kind !== "contact";
+  const opening = "Thank you for contacting Park Place Dental. We received your message.";
   const expectation = isAppointment
-    ? "We answer requests during office hours, so if you sent this in the evening or over a weekend you will hear from us the next working day. Nothing is booked until we have spoken with you."
-    : "We answer messages during office hours, so if you sent this in the evening or over a weekend you will hear from us the next working day.";
+    ? "Our team will follow up during office hours. Your appointment still needs to be confirmed."
+    : "Our team will respond during office hours.";
 
   const body = `
     <p style="margin:0 0 18px;font-family:${SANS};font-size:16px;line-height:1.7;color:${ESPRESSO};">${esc(
@@ -213,12 +207,6 @@ export function confirmationEmail(data: Submission): {
     <p style="margin:0 0 26px;font-family:${SANS};font-size:15px;line-height:1.7;color:${TAUPE};">${esc(
       expectation,
     )}</p>
-
-    <p style="margin:0 0 10px;font-family:${SANS};font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:${TAUPE};">What you sent us</p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-      ${detailRows(d.rows)}
-    </table>
-    ${longField(d.longFieldLabel, d.longFieldValue)}
 
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0;">
       <tr>
@@ -246,12 +234,6 @@ export function confirmationEmail(data: Submission): {
     "",
     expectation,
     "",
-    "WHAT YOU SENT US",
-    ...d.rows.map(([label, value]) => `${label}: ${value}`),
-    "",
-    d.longFieldValue ? `${d.longFieldLabel}:` : "",
-    d.longFieldValue,
-    "",
     `If anything is urgent or painful, please call us on ${practice.phone} rather than waiting on a reply.`,
     "Please keep medical history, insurance numbers and payment details out of email.",
     "",
@@ -267,9 +249,7 @@ export function confirmationEmail(data: Submission): {
       ? "We have your appointment request"
       : "We have your message",
     html: shell({
-      preheaderCopy: isAppointment
-        ? "Your request is with our front desk and we will call you shortly."
-        : "Your message is with our front desk and we will be back to you shortly.",
+      preheaderCopy: opening,
       eyebrow: "Park Place Dental",
       heading: isAppointment ? "We have got your request" : "We have got your message",
       body,

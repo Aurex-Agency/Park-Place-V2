@@ -17,18 +17,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/*
- * The offer is a free consultation, not a discounted price.
- *
- * A price here would be a promise the front desk has to honour at the counter,
- * and nothing goes live that they have not agreed to. If a discounted exam
- * package is signed off later, this headline and the first visit list are the
- * only two places that need to change.
- */
 const FIRST_VISIT = [
-  "Comprehensive exam with the doctor, not just a hygienist pass-through",
-  "Full x-rays and oral health screening",
-  "A clear, honest treatment plan with costs explained before anything happens",
+  "An exam with the dentist to discuss your concerns",
+  "An oral health screening and X-rays if recommended",
+  "A chance to review your treatment options and ask about costs",
 ] as const;
 
 const WHY_FAMILIES = [
@@ -43,15 +35,15 @@ export default function Page() {
     <CampaignShell slug={campaign.slug}>
       <CampaignHero
         slug={campaign.slug}
-        headline="New Patients in Booneville: Free Consultation with Comprehensive Exam"
-        subheadline="43 years of trusted family dental care, same-day crowns from our in-house lab, and a team that treats you like family. Most insurance accepted and filed for you."
-        secondaryLabel="Book My First Visit"
+        headline="New Patients Welcome in Booneville, MS"
+        subheadline="Request your first visit with our family dental team. Call to ask about exam and X-ray costs, insurance coverage and available appointments."
+        secondaryLabel="Request My First Visit"
         photo={photos.hygienistCleaning}
       />
 
       <section className="bg-white py-16 md:py-20">
         <div className="shell-narrow">
-          <h2 className="t-h2">What Your First Visit Includes</h2>
+          <h2 className="t-h2">What to Expect at Your First Visit</h2>
           <ul className="mt-8 flex flex-col gap-4">
             {FIRST_VISIT.map((item) => (
               <li key={item} className="flex items-start gap-4">

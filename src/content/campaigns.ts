@@ -74,7 +74,7 @@ export type Campaign = {
 /** Offered on every form, because it is the single best predictor of contact. */
 const CONTACT_PREFERENCE: CampaignField = {
   name: "contactPreference",
-  label: "Preferred contact method",
+  label: "Preferred contact method (texts require informational consent below)",
   options: ["Call me", "Text me"],
   required: true,
 };
@@ -116,9 +116,9 @@ export const campaigns: Record<string, Campaign> = {
   emergency: {
     slug: "emergency",
     name: "Emergency",
-    title: "Same-Day Emergency Dentist in Booneville, MS",
+    title: "Emergency Dentist in Booneville, MS",
     description:
-      "Severe toothache, broken tooth or swelling? Park Place Dental keeps time open for urgent visits every day. Call (662) 728-8171.",
+      "Call (662) 728-8171 during office hours to check availability for urgent dental care in Booneville. Same-day visits depend on availability.",
     /*
      * A call back request, not an enquiry form.
      *
@@ -152,7 +152,7 @@ export const campaigns: Record<string, Campaign> = {
             "As soon as you can",
             "This morning",
             "This afternoon",
-            "First thing tomorrow",
+            "Next open day",
           ],
           required: true,
         },
@@ -207,10 +207,10 @@ export const campaigns: Record<string, Campaign> = {
     name: "New patient visit",
     title: "New Patients Welcome in Booneville, MS",
     description:
-      "Free new patient consultation with comprehensive exam at Park Place Dental in Booneville, Mississippi. Most insurance accepted and filed for you.",
+      "Request a first visit at Park Place Dental in Booneville, Mississippi. Ask about exam costs, X-rays and insurance coverage.",
     form: {
       headline: "Request Your First Appointment",
-      submitLabel: "Book My First Visit",
+      submitLabel: "Request My First Visit",
       fields: [
         {
           name: "visitFor",

@@ -34,12 +34,12 @@ export function CampaignShell({
       </a>
 
       <header className="border-b border-sand/70 bg-linen">
-        <div className="shell flex items-center justify-between gap-4 py-4">
+        <div className="shell flex flex-wrap items-center justify-between gap-3 py-4 max-[374px]:flex-col">
           <BrandLockup className="shrink-0" />
           <a
             href={phone.href}
             data-call-placement="header"
-            className="tap-inline shrink-0 text-[0.95rem] font-medium text-rose-deep underline underline-offset-4 md:text-[1.05rem] md:no-underline"
+            className="tap-inline shrink-0 whitespace-nowrap text-[0.95rem] font-medium text-rose-deep underline underline-offset-4 md:text-[1.05rem] md:no-underline"
           >
             <span className="hidden md:inline">Call </span>
             {phone.display}

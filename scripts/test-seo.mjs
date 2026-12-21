@@ -114,15 +114,17 @@ test('GA4 events allow only coarse form types and never submitted patient fields
   ]);
 });
 async function formHarness(responder) {
-  const events = []; let sends = 0;
+  const events = []; const conversions = []; let sends = 0;
   const hooks = {
     useState: initial => [initial, () => {}], useRef: current => ({ current }),
     useCallback: fn => fn, useEffect: fn => { fn(); },
   };
   const { useSubmit } = load('src/components/page/useSubmit.ts', {
+    '@/lib/conversions': { reportAdsConversion: id => conversions.push(id) },
     react: hooks, '@vercel/analytics': { track() {} },
     '@/lib/analytics-events': { trackLeadOutcome: (...args) => events.push(args) },
   }, {
+    setTimeout: fn => queueMicrotask(fn),
     document: { addEventListener() {}, removeEventListener() {} },
     fetch: async url => url === '/api/form-token'
       ? { json: async () => ({ token: 'test-token' }) }
@@ -132,26 +134,29 @@ async function formHarness(responder) {
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const form = useSubmit();
   await new Promise(resolve => setImmediate(resolve));
-  return { form, events, sends: () => sends };
+  return { form, events, conversions, sends: () => sends };
 }
 test('a pending or accepted form cannot send or count a second lead', async () => {
   let finish;
   const h = await formHarness(() => new Promise(resolve => { finish = resolve; }));
-  const first = h.form.submit({ kind: 'appointment', message: 'Not for analytics' });
+  const first = h.form.submit({ kind: 'appointment', newPatient: 'Yes', message: 'Not for analytics' });
   assert.equal(await h.form.submit({ kind: 'appointment' }), false);
-  finish({ ok: true, json: async () => ({ ok: true }) });
+  await new Promise(resolve => setImmediate(resolve));
+  finish({ ok: true, status: 200, json: async () => ({ ok: true, crmAccepted: true, newPatientLead: true, adsEligible: true }) });
   assert.equal(await first, true);
   assert.equal(await h.form.submit({ kind: 'appointment' }), false);
   assert.equal(h.sends(), 1);
   assert.equal(h.events.length, 1);
+  assert.equal(h.conversions.length, 1);
   assert.equal(h.events[0][0], 'lead_submitted');
 });
-test('a failed submission can be retried and only success counts a lead', async () => {
-  const h = await formHarness(async n => ({ ok: n > 1, status: n > 1 ? 200 : 500, json: async () => ({ ok: n > 1 }) }));
+test('a failed contact can be retried and never counts as a lead', async () => {
+  const h = await formHarness(async n => ({ ok: n > 1, status: n > 1 ? 200 : 500, json: async () => ({ ok: n > 1, crmAccepted: n > 1 }) }));
   assert.equal(await h.form.submit({ kind: 'contact' }), false);
   assert.equal(await h.form.submit({ kind: 'contact' }), true);
   assert.equal(h.sends(), 2);
-  assert.equal(h.events.map(e => e[0]).join(','), 'lead_failed,lead_submitted');
+  assert.equal(h.events.map(e => e[0]).join(','), 'lead_failed,inquiry_received');
+  assert.equal(h.conversions.length, 0);
 });
 test('legacy redirects preserve paths and never match the current or unrelated host', async () => {
   const rules = await load('next.config.ts').default.redirects();
@@ -183,4 +188,18 @@ test('HTTP success without accepted payload does not count a lead', async () => 
   assert.equal(h.events.length, 0);
   assert.equal(await h.form.submit({ kind: 'appointment' }), false);
   assert.equal(h.events.filter(event => event[0] === 'lead_submitted').length, 0);
+});
+
+test('partial delivery, old responses and returning patients never fire Ads', async () => {
+  for (const [status, flags, newPatient, outcome] of [
+    [202, { crmAccepted:false }, 'Yes', 'intake_pending'],
+    [200, {}, 'Yes', 'intake_pending'],
+    [200, { crmAccepted:true, newPatientLead:true, adsEligible:true }, 'No', 'inquiry_received'],
+    [200, { crmAccepted:true, newPatientLead:true, adsEligible:false }, 'Yes', 'lead_submitted'],
+  ]) {
+    const h = await formHarness(() => ({ ok:true, status, json:async () => ({ ok:true, ...flags }) }));
+    assert.equal(await h.form.submit({kind:'campaign', newPatient}), true);
+    assert.equal(h.events[0][0], outcome);
+    assert.equal(h.conversions.length, 0);
+  }
 });

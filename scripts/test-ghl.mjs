@@ -13,7 +13,7 @@ function modules(fetchImpl = async () => new Response('{}', {status:200}), env =
     if (cache.has(absolute)) return cache.get(absolute);
     const exports = {}; cache.set(absolute, exports);
     const code = ts.transpileModule(readFileSync(absolute, 'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
-    vm.runInNewContext(code, {exports, process:{env}, Date, Intl, URL, AbortSignal, fetch:fetchImpl, console, require(name) {
+    vm.runInNewContext(code, {exports, process:{env}, Date, Intl, URL, AbortSignal, Buffer, Response, setTimeout, fetch:fetchImpl, console, require(name) {
       if (!name.startsWith('@/')) return require(name);
       const base=path.resolve('src',name.slice(2));
       return load(base+(existsSync(base+'.ts')?'.ts':'.tsx'));
@@ -169,4 +169,94 @@ test('displayed and structured office hours agree',()=>{
   const schema=readFileSync('src/lib/schema.ts','utf8');
   assert.match(schema,/dayOfWeek: \["Monday", "Tuesday", "Wednesday", "Thursday"\]/);
   assert.match(schema,/opens: "09:00"/);
+});
+
+function intake(failures = {}) {
+  const calls = [];
+  const load = modules(async (url, options) => {
+    const key = options.headers['Idempotency-Key'];
+    const step = String(url).includes('leadconnectorhq.com') ? 'ghl' : key.split('/')[0];
+    calls.push({ step, key, body: JSON.parse(options.body) });
+    const status = failures[step]?.shift() ?? 200;
+    if (status === 'timeout') throw Error('simulated timeout');
+    if (status === 'rejected') return Response.json({success:false});
+    return Response.json({id:'mock'}, {status, headers:{'Retry-After':'0'}});
+  }, { RESEND_API_KEY:'mock', FORM_TOKEN_SECRET:'mock-only', GHL_APPOINTMENT_WEBHOOK_URL:'https://services.leadconnectorhq.com/mock' });
+  const { POST } = load('src/app/api/submit/route.ts');
+  const { mintFormToken } = load('src/lib/formToken.ts');
+  async function submit(fields = {}) {
+    const body = { ...base, kind:'appointment', newPatient:'Yes', attribution:{gclid:'synthetic'},
+      submissionId:'00000000-0000-4000-8000-000000000001', formToken:mintFormToken(Date.now()-5000), ...fields };
+    const res = await POST(new Request('https://example.invalid/api/submit', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),
+    }));
+    return { status:res.status, ...await res.json() };
+  }
+  return { submit, calls, steps:() => calls.map(c => c.step) };
+}
+
+test('one delivery for concurrent and repeated requests, distinct delivery after editing', async () => {
+  const h = intake();
+  const [a,b] = await Promise.all([h.submit(),h.submit()]);
+  assert.deepEqual(a,b);
+  assert.equal(a.adsEligible,true);
+  assert.deepEqual(await h.submit(),a);
+  assert.deepEqual(h.steps(),['notice','ghl','receipt']);
+  assert.ok(h.calls[0].body.text.includes(h.calls[1].body.submission_id));
+  assert.equal(h.calls[0].key,'notice/'+h.calls[1].body.submission_id);
+  assert.equal(h.calls[2].key,'receipt/'+h.calls[1].body.submission_id);
+  assert.equal((await h.submit({newPatient:'No'})).adsEligible,false);
+  assert.equal(h.calls.length,6);
+});
+
+test('only new patients with Google attribution qualify for the Ads event', async () => {
+  for (const [fields,lead,ads] of [
+    [{kind:'contact'},false,false], [{newPatient:''},false,false], [{newPatient:'Not sure'},false,false],
+    [{attribution:{}},true,false], [{attribution:{utm_source:'google',utm_medium:'organic'}},true,false],
+    [{attribution:{utm_source:'google',utm_medium:'cpc'}},true,true],
+    [{kind:'campaign',campaign:'emergency',email:'',answers:{problem:'Something else',reachTime:'This morning'}},true,true],
+  ]) {
+    const result = await intake().submit(fields);
+    assert.equal(result.newPatientLead,lead);
+    assert.equal(result.adsEligible,ads);
+  }
+});
+
+test('failed or uncertain CRM handoffs retain the practice notice and suppress conversions', async () => {
+  for (const failure of [503, 'timeout', 'rejected', 400]) {
+    const h = intake({ghl:[failure]});
+    const result = await h.submit();
+    assert.equal(result.status,202);
+    assert.equal(result.crmAccepted,false);
+    assert.equal(result.adsEligible,false);
+    assert.equal(result.newPatientLead,false);
+    assert.deepEqual(h.steps(),['notice','ghl','review','receipt']);
+    assert.ok(h.calls[2].body.text.includes(h.calls[1].body.submission_id));
+    assert.ok(!h.calls[2].body.text.includes(base.name));
+    await h.submit();
+    assert.equal(h.calls.length,4);
+  }
+});
+
+test('rate limiting, mail transport retries, notice failures and receipt failures', async () => {
+  const h = intake({notice:['timeout'],ghl:[429],receipt:[500]});
+  const result = await h.submit();
+  assert.equal(result.confirmed,false);
+  assert.equal(result.adsEligible,true);
+  assert.deepEqual(h.steps(),['notice','notice','ghl','ghl','receipt']);
+  assert.deepEqual(h.calls[0],h.calls[1]);
+  assert.deepEqual(h.calls[2],h.calls[3]);
+  for (const failure of [400,409,503]) {
+    const broken = intake({notice:[failure]});
+    assert.equal((await broken.submit()).status,502);
+    assert.ok(!broken.steps().includes('ghl'));
+  }
+});
+
+test('invalid tokens, short phone numbers and invalid patient choices never reach providers', async () => {
+  const h = intake();
+  for (const fields of [{formToken:''},{phone:'1234567'},{newPatient:'invalid'}]) {
+    assert.equal((await h.submit(fields)).status,400);
+  }
+  assert.equal(h.calls.length,0);
 });

@@ -18,7 +18,7 @@ export default function Page() {
       <PageHeader
         eyebrow="Thank You"
         headline="We have got it / from here"
-        lead="Thank you for getting in touch. Someone from our team will be back to you shortly to confirm a time."
+        lead="Thank you for getting in touch. Our team will follow up during office hours."
         crumbs={[{ label: "Home", href: "/" }, { label: "Thank You" }]}
       />
 

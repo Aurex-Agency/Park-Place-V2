@@ -37,7 +37,12 @@ test('all four independent choices survive validation and email rendering',()=>{
     assert.equal(record.informational,informational); assert.equal(record.marketing,marketing);
     assert.equal(record.source,'/contact-us'); assert.equal(record.version,SMS_CONSENT_VERSION);
     assert.ok(Math.abs(Date.now()-Date.parse(record.recordedAt))<5000);
-    for(const email of [noticeEmail(parsed.data),confirmationEmail(parsed.data)]) {
+    const receipt = confirmationEmail(parsed.data);
+    for (const value of [base.name, base.phone, base.email, base.message, "SMS consent recorded"]) {
+      assert.ok(!receipt.text.includes(value) && !receipt.html.includes(value));
+    }
+    {
+      const email = noticeEmail(parsed.data);
       assert.ok(email.text.includes(`SMS informational consent: ${informational?'Yes':'Not granted'}`));
       assert.ok(email.text.includes(`SMS marketing consent: ${marketing?'Yes':'Not granted'}`));
       assert.ok(email.html.includes('SMS consent recorded (UTC)'));
