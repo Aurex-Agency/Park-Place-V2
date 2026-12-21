@@ -115,10 +115,10 @@ homepage. That is wrong, and it is corrected here.
 
 ## The hero image
 
-The homepage and both social cards use the September 2026 office photo
-`DSC08223.jpg`, published as `public/images/operatory-window.jpg`. The
-window and blinds are as photographed. Check the desktop and phone crops
-and text contrast when changing the photo.
+The homepage uses the privacy-reviewed `restoration-design-screen.jpg`
+from the September 2026 shoot (DSC08158). Keep the camera original out of
+the public directory because it contains a name label. The social cards
+use the treatment room photo `operatory-window.jpg` (DSC08223).
 
 ## Photographs
 
