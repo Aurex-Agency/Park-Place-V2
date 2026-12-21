@@ -220,25 +220,9 @@ variants, so the timing stays consistent as pages are added.
 
 ### Hero parallax
 
-The photograph travels down as the page travels up, so it reads as moving
-slower than everything around it. Two rules make it safe.
-
-**The layer must be taller than the section.** It is 130% tall with 15% of
-slack above and below. A layer sized exactly to the section pulls its own top
-edge into view the moment it moves, showing a band of bare background under the
-header. That was a real bug here: at 800px of scroll the layer's top edge had
-separated from the section's by 111px. The gap is now asserted at every scroll
-position rather than trusted.
-
-**Depth comes from the difference between layers, not from one big move.** The
-image travels 12% of the layer, roughly 0.84 of page speed, and gains a slow
-push in from scale 1 to 1.08. The copy moves the other way, up 26%, and fades
-out by 62% of the section. Buying a stronger effect by making the layer taller
-would upscale the photograph and soften the hero from the first frame, so the
-extra depth is taken from the foreground instead, where it is free.
-
-Scaling up only ever adds coverage, which is why the push in needs no slack of
-its own.
+The photograph moves down by up to 4% of its height. The simultaneous
+zoom from 1 to 1.08 adds 4% on each side to cover that travel. The mask
+stays fixed and reduced motion disables both transforms.
 
 ### Headline reveals
 
@@ -497,11 +481,11 @@ of 8,000 people. The copy says what it does and leaves the superlatives alone.
 
 ## The hero
 
-The homepage uses the Booneville treatment room photographed in September
-2026. The chair and window sit toward the right, leaving wall space behind
-the headline. The portrait photo is cropped vertically on wide displays.
-On phones, position the crop toward the window and darken the background
-behind the copy. Check both crops whenever the source photo changes.
+The September restoration design photo shows the team member and the
+3D dental model together. On wide screens the left edge fades into the
+espresso background behind the headline. On narrow screens the photo
+sits above the copy and fades at the bottom. Short phones use the fixed
+call and appointment bar to leave room for the photo and headline.
 
 ## What the reference gave us, and what we changed
 

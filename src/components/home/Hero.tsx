@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { hero, practice } from "@/lib/content";
 import { Button } from "@/components/ui/Button";
+import styles from "./Hero.module.css";
 
 /** Splits a headline so each line can be masked and revealed separately. */
 const HEADLINE_LINES = ["Your Dentist", "in Booneville,", "Mississippi"];
@@ -18,24 +19,8 @@ export function Hero() {
     offset: ["start start", "end start"],
   });
 
-  /**
-   * Parallax.
-   *
-   * The photograph travels down as the page travels up, so it appears to move
-   * slower than everything around it. That only works if the layer is taller
-   * than the section it sits in. An exactly section-sized layer pulls its own
-   * top edge into view the moment it moves, which shows as a band of bare
-   * background under the header.
-   *
-   * The layer is 130% tall with 15% of slack above and below. Travel is 10% of
-   * the layer, which is 13% of the section, leaving 2% of margin at the top at
-   * full progress. The gap is asserted in the checks rather than trusted.
-   */
-  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
-
-  /**
-   * A slow push in adds coverage without increasing the parallax travel.
-   */
+  // A 4% downward shift is covered by the 4% added on each side at full zoom.
+  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "4%"]);
   const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
 
   const cueOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0]);
@@ -43,76 +28,28 @@ export function Hero() {
   return (
     <section
       ref={ref}
-      className="relative isolate flex min-h-[92svh] items-end overflow-hidden bg-espresso"
+      className={`${styles.hero} relative isolate flex items-end overflow-hidden bg-espresso`}
     >
-      {/* Photograph. Deliberately taller than the section so the parallax
-          travel can never expose an edge. */}
-      <motion.div
-        className="hero-photo absolute inset-x-0 -top-[15%] z-0 h-[130%]"
-        style={{
-          y: reduceMotion ? 0 : imageY,
-          scale: reduceMotion ? 1 : imageScale,
-          willChange: "transform",
-        }}
-      >
-        <Image
-          src={hero.image}
-          alt={hero.imageAlt}
-          fill
-          priority
-          /*
-            Next 16 no longer derives `fetchpriority` from `priority`, so the
-            preload for the Largest Contentful Paint image was going out at
-            normal priority and queueing behind everything else the parser
-            found. Measured 597ms of resource load delay before the request
-            even started.
-          */
-          fetchPriority="high"
-          quality={90}
-          /*
-            On phones this deliberately asks for slightly fewer pixels than the
-            screen's full device ratio: 76vw at a 412px viewport resolves to an
-            828px file rather than a 1080px one, which is a third fewer bytes
-            for the image that decides Largest Contentful Paint. It is an
-            effective ratio of about 2x rather than 2.6x on a photograph that
-            sits behind a heavy scrim with text over it, where the difference is
-            not visible and the loading time is.
-          */
-          sizes="(max-width: 768px) 76vw, (max-width: 1500px) 100vw, 1500px"
-          className="object-cover object-[75%_center] md:object-[center_47%]"
-        />
-      </motion.div>
-
-      {/* Warm scrim. Brown rather than black, so the light stays golden. */}
-      {/* Vertical scrim. Weighted to the bottom, where the copy sits. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 z-[1]"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(42,30,23,0.45) 0%, rgba(42,30,23,0.40) 30%, rgba(42,30,23,0.73) 68%, rgba(42,30,23,0.90) 100%)",
-        }}
-      />
-
-      {/* On phones the lamp sits directly behind the eyebrow and headline. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 z-[1] md:hidden"
-        style={{
-          background:
-            "linear-gradient(180deg, transparent 5%, rgba(42,30,23,0.54) 25%, rgba(42,30,23,0.46) 40%, rgba(42,30,23,0.30) 56%, transparent 80%)",
-        }}
-      />
-
-      {/* On wide screens the copy sits over the wall to the left. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 z-[1] hidden md:block"
-        style={{
-          background:
-            "linear-gradient(90deg, rgba(42,30,23,0.58) 0%, rgba(42,30,23,0.29) 45%, rgba(42,30,23,0) 74%)",
-        }}
-      />
+      <div className={`${styles.photo} absolute inset-x-0 top-0 z-0 overflow-hidden`}>
+        <motion.div
+          className="hero-photo absolute inset-0"
+          style={{
+            y: reduceMotion ? 0 : imageY,
+            scale: reduceMotion ? 1 : imageScale,
+          }}
+        >
+          <Image
+            src={hero.image}
+            alt={hero.imageAlt}
+            fill
+            priority
+            fetchPriority="high"
+            quality={90}
+            sizes="(min-width: 1024px) and (min-aspect-ratio: 11/10) 63vw, 100vw"
+            className="object-cover"
+          />
+        </motion.div>
+      </div>
 
       {/*
         A plain div, deliberately.
@@ -128,15 +65,15 @@ export function Hero() {
         The photograph behind still parallaxes, which is where the depth was
         coming from anyway.
       */}
-      <div className="shell relative z-10 w-full pb-24 pt-40 md:pb-32">
-        <div className="max-w-[34rem]">
+      <div className={`${styles.copy} shell relative z-10 w-full`}>
+        <div className={styles.column}>
           {/* Eyebrow */}
           <p className="hero-eyebrow t-eyebrow !text-linen">
             {hero.eyebrow}
           </p>
 
           {/* Headline, revealed line by line from behind a mask */}
-          <h1 className="t-display mt-6 !text-linen [&>span]:-my-[0.045em]">
+          <h1 className="t-display mt-4 md:mt-6 !text-linen [&>span]:-my-[0.045em]">
             {HEADLINE_LINES.map((line, i) => (
               <span key={line} className="block overflow-hidden py-[0.09em]">
                 <span
@@ -161,15 +98,15 @@ export function Hero() {
             waited for hydration plus a one second delay. Painted immediately,
             LCP lands with first paint instead.
           */}
-          <p className="mt-7 max-w-[30rem] text-[1.0625rem] leading-relaxed text-linen md:text-[1.15rem] md:text-linen/85">
+          <p className={`${styles.intro} mt-5 max-w-[30rem] text-[1.0625rem] leading-relaxed text-linen md:mt-7 md:text-[1.15rem] md:text-linen/85`}>
             {hero.subhead}
           </p>
 
-          <div className="hero-actions mt-10 flex flex-wrap items-center gap-3">
-            <Button href={hero.primaryCta.href} variant="primary">
+          <div className={`${styles.actions} hero-actions mt-6 flex flex-wrap items-center gap-3 md:mt-10`}>
+            <Button href={hero.primaryCta.href} variant="primary" className="w-full md:w-auto">
               {hero.primaryCta.label}
             </Button>
-            <Button href={practice.phoneHref} variant="ghost">
+            <Button href={practice.phoneHref} variant="ghost" className="!hidden md:!inline-flex">
               Call {practice.phone}
             </Button>
           </div>
