@@ -13,7 +13,7 @@ function send(name: string, parameters: Record<string, string | number>) {
 }
 
 export function trackLeadOutcome(
-  outcome: "lead_submitted" | "lead_failed",
+  outcome: "lead_submitted" | "lead_failed" | "inquiry_received" | "intake_pending",
   kind: string,
   status?: unknown,
 ) {
@@ -25,6 +25,8 @@ export function trackLeadOutcome(
   const form_type = allowedKinds.includes(kind) ? kind : "unknown";
   if (outcome === "lead_submitted") {
     send("generate_lead", { form_type });
+  } else if (outcome === "inquiry_received" || outcome === "intake_pending") {
+    send(outcome, { form_type });
   } else {
     send("lead_failed", {
       form_type,

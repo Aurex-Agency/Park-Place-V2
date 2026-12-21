@@ -53,6 +53,7 @@ export type CampaignSubmission = {
   smsConsent: SmsConsentRecord;
   kind: "campaign";
   campaign: string;
+  newPatient: string;
   name: string;
   email: string;
   phone: string;
@@ -128,7 +129,9 @@ function looksLikeEmail(value: string): boolean {
 /** A phone number, once the way people actually write one is allowed for. */
 function looksLikePhone(value: string): boolean {
   const digits = value.replace(/\D/g, "");
-  return digits.length >= 7 && digits.length <= 15;
+  if (!/^\+?[\d().\s-]+$/.test(value)) return false;
+  return digits.length === 10 || (digits.length === 11 && digits.startsWith("1"))
+    || (value.startsWith("+") && !digits.startsWith("1") && digits.length >= 8 && digits.length <= 15);
 }
 
 export function parseSubmission(raw: unknown): ParseResult {
@@ -184,6 +187,11 @@ export function parseSubmission(raw: unknown): ParseResult {
       : body.kind === "appointment" ? "/book-an-appointment" : "/contact-us",
   };
 
+  const newPatient = line(body.newPatient, LIMITS.newPatient);
+  if (body.kind !== "contact" && !["", "Yes", "No", "Not sure"].includes(newPatient)) {
+    return { ok: false, error: "Please check your new patient selection." };
+  }
+
   if (body.kind === "appointment") {
     if (!looksLikePhone(phone)) {
       return { ok: false, error: "Please give us a phone number we can reach you on." };
@@ -199,7 +207,7 @@ export function parseSubmission(raw: unknown): ParseResult {
         phone,
         date: line(body.date, LIMITS.date),
         time: line(body.time, LIMITS.time),
-        newPatient: line(body.newPatient, LIMITS.newPatient),
+        newPatient,
         reason: line(body.reason, LIMITS.reason),
         notes: text(body.notes, LIMITS.notes),
       },
@@ -241,6 +249,7 @@ export function parseSubmission(raw: unknown): ParseResult {
         smsConsent,
         kind: "campaign",
         campaign: campaign.slug,
+        newPatient,
         name,
         email,
         phone,
@@ -339,6 +348,7 @@ export function describe(data: Submission): {
         ["Name", data.name],
         ["Phone", data.phone],
         ["Email", data.email || "Not given, asked to be called"],
+        ["New patient", data.newPatient || "Not answered"],
         ...data.answers.map(({ label: l, value }) => [l, value] as [string, string]),
         ["Came from", `/${data.campaign}`],
         ...smsConsentRows(data.smsConsent),

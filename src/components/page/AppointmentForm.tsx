@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { practice } from "@/lib/content";
 import { fieldClass, labelClass } from "@/components/page/formStyles";
 import { useSubmit } from "@/components/page/useSubmit";
+import { InquiryForm } from "@/components/page/InquiryForm";
 import { Honeypot } from "@/components/page/Honeypot";
 import { SmsConsent } from "@/components/page/SmsConsent";
 import { smsConsentPayload } from "@/lib/smsConsent";
@@ -70,13 +71,13 @@ export function AppointmentForm() {
       <FormSuccess
         confirmed={confirmed}
         heading="Thank you, we have your request"
-        body="Someone from our front desk will call you shortly to confirm a time. Nothing is booked until we have spoken with you."
+        body="Someone from our front desk will contact you during office hours to discuss a time. Nothing is booked until we have spoken with you."
       />
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="relative flex flex-col gap-6">
+    <InquiryForm onSubmit={handleSubmit} className="relative flex flex-col gap-6">
       <Honeypot />
 
       <div className="grid gap-6 sm:grid-cols-2">
@@ -134,6 +135,7 @@ export function AppointmentForm() {
             <option value="">Select one</option>
             <option>Yes</option>
             <option>No</option>
+            <option>Not sure</option>
           </select>
         </div>
         <div>
@@ -176,6 +178,6 @@ export function AppointmentForm() {
       <p className="text-[0.9rem] text-taupe">
         We will call you to confirm a time. Please do not send medical history, insurance numbers or payment details through this form.
       </p>
-    </form>
+    </InquiryForm>
   );
 }

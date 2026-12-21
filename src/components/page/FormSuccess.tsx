@@ -65,8 +65,8 @@ export function FormSuccess({
       <p className="mt-3 text-taupe">{body}</p>
       <p className="mt-3 text-[0.9rem] text-taupe">
         {confirmed
-          ? "We have emailed you a copy for your records. If it is not there in a few minutes, please check your spam folder."
-          : "We could not email you a copy for your records, but your message did reach us and we will be in touch."}
+          ? "We have sent a short confirmation email. If it is not there in a few minutes, please check your spam folder."
+          : "We could not send a confirmation email, but your message did reach us and we will be in touch."}
       </p>
 
       <div className="mt-7 flex flex-wrap gap-3">
