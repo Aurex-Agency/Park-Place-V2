@@ -2,8 +2,8 @@
  * Every services page, as data.
  *
  * Copy is taken from the live site. Em dashes in the source have been
- * rewritten, and the one price the old site published is carried through
- * exactly as written there.
+ * rewritten. No prices are published here: the practice asked for the
+ * veneers price to come off the site (December 2026).
  */
 
 export type Block =
@@ -471,7 +471,7 @@ export const serviceCategories: ServiceCategory[] = [
         lead: "Veneers are one of the most effective ways to address a variety of cosmetic dental concerns, including chipped, stained, or uneven teeth. At Park Place Dental, we offer custom-designed porcelain veneers that blend seamlessly with your natural teeth, giving you a radiant, confident smile.",
         image: "/images/smile-closeup.jpg",
         imageAlt: "A finished veneer case at Park Place Dental",
-        note: "Same day porcelain veneers, $5,000.00 for 8 teeth.",
+        note: "Same day porcelain veneers are available.",
         video: {
           id: "veneers_vsl",
           src: "/videos/veneers-vsl.mp4",
@@ -487,7 +487,7 @@ export const serviceCategories: ServiceCategory[] = [
             "And before anything is made, we can show you a 3D preview of your new smile, so you know where you're headed before you even decide a thing.",
             "Because it all happens under one roof, same-day veneers are possible here. And a full set can be finished in as little as a day or two. Not weeks. Every smile is different, so we'll tell you exactly what to expect for yours.",
             "Here are a couple of real smiles from our office.",
-            "And it may cost less than you'd expect. A same-day set of eight veneers here runs around $5,000. Your exact price depends on your smile, and that's what the consultation is for. But that consultation is free.",
+            "And it may cost less than you'd expect. Your exact price depends on your smile, and that's what the consultation is for. But that consultation is free.",
             "Tap the button below this video, or give us a call. Come see what your smile could look like.",
           ],
         },
