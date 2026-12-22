@@ -473,7 +473,7 @@ export const serviceCategories: ServiceCategory[] = [
         imageAlt: "A finished veneer case at Park Place Dental",
         video: {
           id: "veneers_vsl",
-          src: "/videos/veneers-vsl.mp4?v=2",
+          src: "/videos/veneers-vsl.mp4?v=3",
           captions: "/videos/veneers-vsl.en.vtt?v=2",
           poster: "/images/smile-closeup.jpg",
           posterAlt: "A finished veneer case at Park Place Dental",
