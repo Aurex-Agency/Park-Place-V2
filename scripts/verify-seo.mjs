@@ -31,6 +31,16 @@ for (const url of urls) {
     }
   }
 }
+// Paid URLs must not inherit the homepage canonical. Fathom uses it for reporting.
+for (const slug of ['emergency', 'new-patient-offer', 'implants', 'same-day-crowns', 'smile-makeover']) {
+  const response = await fetch(`${base}/${slug}?utm_source=qa`, { redirect: 'manual' });
+  assert.equal(response.status, 200, slug);
+  const html = await response.text();
+  const canonical = new URL('/' + slug, urls[0]).href;
+  assert.ok(html.includes(`rel="canonical" href="${canonical}"`), slug);
+  assert.match(html, /<meta name="robots" content="[^"]*noindex/, slug);
+  assert.ok(!urls.includes(canonical), slug);
+}
 for (const host of ['parkplace-dental.com', 'www.parkplace-dental.com']) {
   // Node fetch normalizes Host; use an HTTP request to test host routing.
   const response = await new Promise((resolve, reject) => {

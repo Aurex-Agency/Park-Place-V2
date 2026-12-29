@@ -129,3 +129,53 @@ test('only listed identifiers with well formed values are kept', () => {
   assert.deepEqual({ ...sanitizeAttribution({ fbclid: 'IwAR' + 'x'.repeat(300), landing_page: '/' }) }, { fbclid: 'IwAR' + 'x'.repeat(300), landing_page: '/' });
   for (const junk of [null, undefined, 'gclid=abc', 42, []]) assert.deepEqual({ ...sanitizeAttribution(junk) }, {});
 });
+
+test('forwarding updates displayed text and dial links, including links added on navigation', () => {
+  const office = { phone: '(662) 728-8171', phoneHref: 'tel:+16627288171' };
+  let callback, mutation, disconnected = false;
+  const window = { gtag(command, dest, options) {
+    assert.equal(command, 'config');
+    assert.equal(dest, 'AW-18531628678/_3niCNTbtrodEIbtyIRF');
+    assert.equal(options.phone_conversion_number, office.phone);
+    callback = options.phone_conversion_callback;
+  }};
+  const anchor = (label, href = office.phoneHref) => ({
+    href, label: { nodeValue: label },
+    getAttribute(key) { return this[key]; }, setAttribute(key, value) { this[key] = value; },
+  });
+  const links = [anchor('Call ' + office.phone), anchor('Call'), anchor('Other', 'tel:911')];
+  const document = {
+    querySelectorAll() { return links; },
+    createTreeWalker(a) { const nodes = [a.label]; return { nextNode: () => nodes.pop() }; },
+  };
+  class MutationObserver {
+    constructor(fn) { mutation = fn; }
+    observe() {}
+    disconnect() { disconnected = true; }
+  }
+  const { registerWebsiteCalls } = load('src/lib/conversions.ts', { window, document, MutationObserver, NodeFilter: { SHOW_TEXT:4 } });
+  const cleanup = registerWebsiteCalls(office);
+  callback('(662) 555-0112', 'javascript:bad');
+  callback('(662) 555-0112', '+16625550113');
+  assert.equal(links[0].href, office.phoneHref);
+  callback('(662) 555-0112', '+16625550112');
+  assert.equal(links[0].label.nodeValue, 'Call (662) 555-0112');
+  assert.equal(links[1].label.nodeValue, 'Call');
+  assert.deepEqual(links.map(a => a.href), ['tel:+16625550112','tel:+16625550112','tel:911']);
+  links.push(anchor(office.phone));
+  mutation([{ addedNodes: [links[3]] }]);
+  assert.equal(links[3].href, 'tel:+16625550112');
+  assert.equal(links[3].label.nodeValue, '(662) 555-0112');
+  cleanup();
+  assert.equal(disconnected, true);
+  callback('(662) 555-0114', '+16625550114');
+  assert.equal(links[0].href, 'tel:+16625550112');
+});
+
+test('all campaign pages retain noindex and supply their own canonical to Fathom', () => {
+  for (const slug of ['new-patient-offer', 'emergency', 'implants', 'same-day-crowns', 'smile-makeover']) {
+    const page = readFileSync('src/app/(campaign)/' + slug + '/page.tsx', 'utf8');
+    assert.ok(page.includes('canonical(`/${campaign.slug}`)'), slug);
+    assert.ok(page.includes('index: false'), slug);
+  }
+});

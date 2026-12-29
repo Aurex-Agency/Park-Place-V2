@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { canonical } from "@/lib/site";
 import Image from "next/image";
 import { campaigns } from "@/content/campaigns";
 import { photos } from "@/content/photography";
@@ -13,6 +14,7 @@ const campaign = campaigns["same-day-crowns"];
 export const metadata: Metadata = {
   title: campaign.title,
   description: campaign.description,
+  alternates: { canonical: canonical(`/${campaign.slug}`) },
   // Paid destination. The organic search belongs to
   // /services/restorative-dentistry/crowns-bridges.
   robots: { index: false, follow: true },
