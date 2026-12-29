@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
 import { siteUrl, canonical } from "@/lib/site";
-import { practice } from "@/lib/content";
 import { AdAttribution } from "@/components/site/AdAttribution";
 import { CallTracking } from "@/components/site/CallTracking";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -12,7 +11,7 @@ import {
   GA_MEASUREMENT_ID,
   analyticsEnabled,
 } from "@/lib/analytics";
-import { GOOGLE_ADS_ID, GOOGLE_ADS_PHONE_LABEL } from "@/lib/conversions";
+import { GOOGLE_ADS_ID } from "@/lib/conversions";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -257,7 +256,8 @@ export default function RootLayout({
           Google Ads rides on the same tag, for two measurements and no more:
           an enquiry sent after an ad click, and a call made after one. For
           the second, Google swaps the office number a visitor from an ad sees
-          for a forwarding number that rings the same phone.
+          for a forwarding number that rings the same phone. CallTracking
+          registers the callback after hydration to update mobile links too.
 
           Ad personalisation is switched off before anything is configured, so
           a visit here is never used to build an advertising audience or to
@@ -265,7 +265,7 @@ export default function RootLayout({
         */}
         {analyticsEnabled && (
           <Script id="ga-init" strategy="beforeInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('set','allow_ad_personalization_signals',false);gtag('config','${GA_MEASUREMENT_ID}');gtag('config','${GOOGLE_ADS_ID}');gtag('config','${GOOGLE_ADS_ID}/${GOOGLE_ADS_PHONE_LABEL}',{'phone_conversion_number':'${practice.phone}'});`}
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('set','allow_ad_personalization_signals',false);gtag('config','${GA_MEASUREMENT_ID}');gtag('config','${GOOGLE_ADS_ID}');`}
           </Script>
         )}
       </body>

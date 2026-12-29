@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { canonical } from "@/lib/site";
 import { campaigns } from "@/content/campaigns";
 import { photos } from "@/content/photography";
 import { CampaignShell } from "@/components/campaign/CampaignShell";
@@ -12,6 +13,7 @@ const campaign = campaigns["new-patient-offer"];
 export const metadata: Metadata = {
   title: campaign.title,
   description: campaign.description,
+  alternates: { canonical: canonical(`/${campaign.slug}`) },
   // Paid destination. The practice's own new patient section holds the
   // organic search for these terms.
   robots: { index: false, follow: true },

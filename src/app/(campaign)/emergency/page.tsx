@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { canonical } from "@/lib/site";
 import Image from "next/image";
 import { campaigns, phoneFor } from "@/content/campaigns";
 import { photos } from "@/content/photography";
@@ -14,6 +15,7 @@ const phone = phoneFor(campaign.slug);
 export const metadata: Metadata = {
   title: campaign.title,
   description: campaign.description,
+  alternates: { canonical: canonical(`/${campaign.slug}`) },
   // Paid destination. /services/general-dentistry/emergency-dentistry is the
   // page that should hold the organic search.
   robots: { index: false, follow: true },

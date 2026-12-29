@@ -40,3 +40,63 @@ export function reportAdsConversion(transactionId: string): void {
     // Measurement must never be the reason an enquiry fails.
   }
 }
+
+/**
+ * Google supplies separate display and dial strings. Keep the real office
+ * line in the HTML and leave it alone unless both callback values agree.
+ * A literal "Call" link still needs its dial target changed on mobile.
+ */
+export function registerWebsiteCalls(office: { phone: string; phoneHref: string }) {
+  const tag = (window as Window & { gtag?: Gtag }).gtag;
+  if (!tag) return;
+  let active = true;
+  let observer: MutationObserver | undefined;
+  let last = { display: office.phone, href: office.phoneHref };
+
+  function replaceNumber(formatted: string, dial: string) {
+    if (!active || typeof formatted !== "string" || typeof dial !== "string") return;
+    if (!/^\+?1?\d{10}$/.test(dial) || !/^[+()0-9 .-]{10,25}$/.test(formatted)) return;
+    const digits = (s: string) => s.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    if (digits(formatted) !== digits(dial)) return;
+    const href = "tel:+1" + digits(dial);
+
+    function updateLinks() {
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"]').forEach((link) => {
+        const current = link.getAttribute("href");
+        if (current !== office.phoneHref && current !== last.href) return;
+        const previous = current === office.phoneHref ? office.phone : last.display;
+        const text = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+        for (let node = text.nextNode(); node; node = text.nextNode()) {
+          if (node.nodeValue?.includes(previous)) {
+            node.nodeValue = node.nodeValue.replaceAll(previous, formatted);
+          }
+        }
+        const label = link.getAttribute("aria-label");
+        if (label?.includes(previous)) link.setAttribute("aria-label", label.replaceAll(previous, formatted));
+        if (current !== href) link.setAttribute("href", href);
+      });
+      last = { display: formatted, href };
+    }
+
+    observer?.disconnect();
+    updateLinks();
+    // App Router adds new links without loading a new document.
+    observer = new MutationObserver((changes) => {
+      if (changes.some(change => change.addedNodes.length)) updateLinks();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  try {
+    tag("config", GOOGLE_ADS_ID + "/" + GOOGLE_ADS_PHONE_LABEL, {
+      phone_conversion_number: office.phone,
+      phone_conversion_callback: replaceNumber,
+    });
+  } catch {
+    // A blocked tag must not disable the normal dialer or click listener.
+  }
+  return () => {
+    active = false;
+    observer?.disconnect();
+  };
+}

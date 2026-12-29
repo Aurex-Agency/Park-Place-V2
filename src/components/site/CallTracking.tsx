@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { track } from "@vercel/analytics";
+import { practice } from "@/lib/content";
+import { registerWebsiteCalls } from "@/lib/conversions";
 import { trackPhoneClick } from "@/lib/analytics-events";
 
 /**
@@ -24,6 +26,8 @@ import { trackPhoneClick } from "@/lib/analytics-events";
  * a person typed goes anywhere near it.
  */
 export function CallTracking() {
+  useEffect(() => registerWebsiteCalls(practice), []);
+
   useEffect(() => {
     function onClick(event: MouseEvent) {
       const target = event.target as Element | null;

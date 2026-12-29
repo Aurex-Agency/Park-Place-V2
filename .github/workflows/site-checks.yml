@@ -17,7 +17,7 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high
       - run: npm run check
-      - run: npm run test:seo && npm run test:sms && npm run test:ghl
+      - run: npm run test:seo && npm run test:sms && npm run test:ghl && npm run test:ads
       - run: node --experimental-strip-types --test tests/analytics-events.test.mjs
       - run: npm run build
       - name: Verify rendered pages
